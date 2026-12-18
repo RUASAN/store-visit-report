@@ -116,10 +116,12 @@ body:not(.pdf) .tblbox.norow h3,body:not(.pdf) .tblbox.norow .scroll{display:non
 .addrow.t{font-size:14px;padding:6px 14px;color:var(--blue);border-color:var(--blue3);margin:8px 0 2px}
 select.aim{max-width:100%}
 body.pdf .pk{border:0;padding:1px 0}
-body.pdf .pk .pl{color:var(--ink2);font-size:13px;flex-basis:17em}
+body.pdf .pk .pl{color:var(--ink2);font-size:13px;flex:0 0 230px}
 body.pdf .pk .o:not(.on){display:none}
 body.pdf .pk .o.on{background:none;border:0;padding:0;margin-right:10px;color:var(--ink)}
 body.pdf .fact1{margin:6px 0}
+body.pdf .sec table:not(.tbl) td{padding:1px 0;border:0}
+body.pdf .sec td.gl{width:240px;font-size:13px}
 
 /* 写真 */
 .photos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:8px 0}
@@ -282,7 +284,9 @@ body.pdf .scroll{overflow:visible}
 <div class="meta">
   <div><label>見た店（社名・店名）</label><div class="f" contenteditable="true" data-ph="例：○○スポーツ ○○店"></div></div>
   <div><label>見た人（部署・役職）</label><div class="f" contenteditable="true" data-ph="例：部署・役職"></div></div>
-  <div class="wide"><label>店の種別（1つ選ぶ）</label><div class="pk one"><span class="ops"><span class="o" role="button" tabindex="0" aria-pressed="false">ロードサイド（単独の店）</span><span class="o" role="button" tabindex="0" aria-pressed="false">モール・ショッピングセンターの中</span><span class="o" role="button" tabindex="0" aria-pressed="false">駅前・街なか</span><span class="o" role="button" tabindex="0" aria-pressed="false">アウトレット</span><span class="o" role="button" tabindex="0" aria-pressed="false">その他</span></span></div></div>
+  <div><label>競合店か自社店か<small class="screen">（1つ選ぶ）</small></label><div class="pk one"><span class="ops"><span class="o" role="button" tabindex="0" aria-pressed="false">競合店</span><span class="o" role="button" tabindex="0" aria-pressed="false">自社店</span></span></div></div>
+  <div><label>見た品種・コーナー</label><div class="f" contenteditable="true" data-ph="例：ランニングシューズ。店全体なら「店全体」"></div></div>
+  <div class="wide"><label>店の種別<small class="screen">（1つ選ぶ）</small></label><div class="pk one"><span class="ops"><span class="o" role="button" tabindex="0" aria-pressed="false">ロードサイド（単独の店）</span><span class="o" role="button" tabindex="0" aria-pressed="false">モール・ショッピングセンターの中</span><span class="o" role="button" tabindex="0" aria-pressed="false">駅前・街なか</span><span class="o" role="button" tabindex="0" aria-pressed="false">アウトレット</span><span class="o" role="button" tabindex="0" aria-pressed="false">その他</span></span></div></div>
   <div class="wide"><label>目的：何を確かめに行ったか</label><div class="f" contenteditable="true" data-ph="例：年末の初売り前に、値引きをどこでどう見せているか"></div></div>
   <div class="wide"><label>日時</label><div class="f" data-k="when" contenteditable="true" data-ph="例：2026-12-20（日）14:00"></div></div>
 </div>
@@ -376,6 +380,69 @@ body.pdf .scroll{overflow:visible}
     "rows": 0,
     "title": "目立ったコーナーを書く"
    }
+  },
+  {
+   "id": "item",
+   "name": "担当品種の売場",
+   "nav": "担当品種",
+   "look": [
+    "ブランドの展開量はどの順か。新商品は出ているか",
+    "売れ筋の在庫は足りているか。どの価格帯が厚いか",
+    "POP は何を伝えているか。什器の高さと通路の幅"
+   ],
+   "shoot": [
+    "コーナーを引きで",
+    "POP と値札"
+   ],
+   "pick": [
+    [
+     "新商品",
+     [
+      "出ている",
+      "一部",
+      "出ていない"
+     ]
+    ],
+    [
+     "売れ筋の在庫",
+     [
+      "十分",
+      "薄い",
+      "欠品あり"
+     ]
+    ],
+    [
+     "POP の中身",
+     [
+      "価格だけ",
+      "機能の説明",
+      "レベル別・用途別の案内",
+      "メーカーの POP",
+      "店が作った POP"
+     ]
+    ],
+    [
+     "通路",
+     [
+      "広い",
+      "ふつう",
+      "狭い"
+     ]
+    ],
+    [
+     "什器の高さ",
+     [
+      "見通せる",
+      "高い"
+     ]
+    ]
+   ],
+   "grid": [
+    [
+     "ブランドの並び（展開量の多い順）",
+     "例：ナイキ、アシックス、ホカ、オン の順"
+    ]
+   ]
   },
   {
    "id": "pc",
@@ -747,7 +814,8 @@ function markEmpty(){
     if(!hasText(tr)&&(!sel||sel.selectedIndex===0)) tr.classList.add('empty');
   });
   /* 中身の無い見出しの欄・表は出さない */
-  document.querySelectorAll('#youten .blk').forEach(function(x){if(!hasText(x))x.classList.add('empty');});
+  document.querySelectorAll('#youten .blk,#youten .key').forEach(function(x){if(!hasText(x))x.classList.add('empty');});
+  var yt=document.getElementById('youten'); if(yt&&!filled(yt)) yt.classList.add('empty');
   document.querySelectorAll('.meta>div').forEach(function(x){if(x.querySelector('.f')?!hasText(x):(x.querySelector('.pk')&&!x.querySelector('.o.on')))x.classList.add('empty');});
   document.querySelectorAll('table.tbl').forEach(function(t){
     if(t.querySelectorAll('tbody tr:not(.empty)').length) return;
