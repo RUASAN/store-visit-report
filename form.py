@@ -15,8 +15,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 HTML = os.path.join(HERE, 'index.html')
 XLSX = os.path.join(HERE, 'form.xlsx')
 SHEET = '用紙の形'
-HEAD = ['種類', '中身', '薄く出る例文', '目次の名前', '記号（触らない）']
-KINDS = ['節', '見るところ', '撮るもの', '欄', '表の列', '表の最初の行数', '写真の枚数', '自由に書く欄']
+HEAD = ['種類', '中身', '例文・選択肢', '目次の名前', '記号（触らない）']
+OLD_HEAD = ['種類', '中身', '薄く出る例文', '目次の名前', '記号（触らない）']
+KINDS = ['節', '見るところ', '撮るもの', '選ぶ欄', '欄', '表の名前', '表の列', '表の最初の行数', '写真の枚数', '自由に書く欄']
 PAT = re.compile(r'(<script type="application/json" id="form">\n)(.*?)(\n</script>)', re.S)
 
 
@@ -34,8 +35,10 @@ def to_rows(secs):
         rows.append(['節', x['name'], '', x.get('nav', ''), x['id']])
         for t in x.get('look', []): rows.append(['見るところ', t, '', '', ''])
         for t in x.get('shoot', []): rows.append(['撮るもの', t, '', '', ''])
+        for k in x.get('pick', []): rows.append(['選ぶ欄', k[0], '/'.join(k[1]), '', ''])
         for g in x.get('grid', []): rows.append(['欄', g[0], g[1] if len(g) > 1 else '', '', ''])
         if x.get('table'):
+            if x['table'].get('title'): rows.append(['表の名前', x['table']['title'], '', '', ''])
             for i, h in enumerate(x['table']['heads']):
                 rows.append(['表の列', h, x['table'].get('ex', '') if i == 0 else '', '', ''])
             rows.append(['表の最初の行数', x['table'].get('rows', 1), '', '', ''])
@@ -78,18 +81,22 @@ def write_xlsx(secs, path=XLSX):
         '',
         '種類ごとの書き方',
         '  節：中身＝節の見出し。目次の名前＝上の目次に出る短い名前（空なら見出しをそのまま使う）',
-        '  見るところ／撮るもの：中身＝「見るところ・撮るもの」を開いたときに出る1行',
-        '  欄：中身＝左に出る欄の名前。薄く出る例文＝書く欄に薄く出る例',
-        '  表の列：中身＝列の見出し。1列目の薄く出る例文＝1列目に薄く出る例',
-        '  表の最初の行数：中身＝最初から出しておく行の数（あとで「＋ 行を足す」で増やせる）',
+        '  見るところ：中身＝節の見出しの下に出る1行。1つの節に3つまでにする（多いと読まれない）',
+        '  撮るもの：中身＝「撮るなら：」のあとに出る。1つの節に2つまで',
+        '  選ぶ欄：中身＝欄の名前。例文・選択肢＝選ぶ言葉を「/」で区切って書く（例：あり/なし/分からない）。押して選ぶ欄になる',
+        '  欄：中身＝左に出る欄の名前。例文・選択肢＝書く欄に薄く出る例。打つ欄になるので、選ぶ欄で済むならそちらにする',
+        '  表の名前：中身＝表の上と「＋」のボタンに出る名前（例：同じ品番の売価を比べる）',
+        '  表の列：中身＝列の見出し。1列目の例文・選択肢＝1列目に薄く出る例',
+        '  表の最初の行数：中身＝最初から出しておく行の数。0 にすると、ボタンを押した人にだけ表が出る',
         '  写真の枚数：中身＝その節に入れられる写真の上限（書かなければ上限なし）',
-        '  自由に書く欄：その節を「写真＋自由に書く欄」だけにする。薄く出る例文＝欄に薄く出る例',
+        '  自由に書く欄：その節を「写真＋自由に書く欄」だけにする。例文・選択肢＝欄に薄く出る例',
         '',
         'してよいこと：行を足す・消す・順番を入れ替える・文を書き換える。節を足すときは「節」の行から書く',
         '触らないこと：「記号（触らない）」の列。新しい節は空のままでよい（取り込むときに付ける）',
         '',
         '前に書いた報告は、書いたときの形のまま残ります。消した節も、前の報告からは消えません。',
-        '「見たこと・自社との差・見立て」の3段、基本の欄、要点の欄は、この Excel では変えられません。',
+        'どの節にも「見たこと」を書く欄が1つ付きます（自由に書く欄の節を除く）。',
+        '基本の欄と要点の欄は、この Excel では変えられません。',
     ]
     for t in lines:
         hp.append([t])
@@ -109,7 +116,7 @@ def from_xlsx(path):
         sys.exit(f'「{SHEET}」のシートがありません')
     ws = wb[SHEET]
     head = [text(c.value) for c in ws[1]][:5]
-    if head != HEAD:
+    if head not in (HEAD, OLD_HEAD):
         sys.exit(f'1行目の見出しが違います：{head}（{HEAD} のままにしてください）')
     secs, errs, cur, used = [], [], None, set()
     for r, row in enumerate(ws.iter_rows(min_row=2, values_only=True), start=2):
@@ -128,6 +135,13 @@ def from_xlsx(path):
             errs.append(f'{r}行目：最初の「節」の行より上にあります'); continue
         if kind in ('見るところ', '撮るもの'):
             if body: cur.setdefault('look' if kind == '見るところ' else 'shoot', []).append(body)
+        elif kind == '選ぶ欄':
+            opts = [o.strip() for o in re.split(r'[/／]', ex) if o.strip()]
+            if not body: errs.append(f'{r}行目：選ぶ欄の名前（中身）が空です'); continue
+            if len(opts) < 2: errs.append(f'{r}行目：選ぶ言葉を「/」で区切って2つ以上書いてください（「{ex}」）'); continue
+            cur.setdefault('pick', []).append([body, opts])
+        elif kind == '表の名前':
+            cur.setdefault('table', {'heads': [], 'ex': '', 'rows': 1})['title'] = body
         elif kind == '欄':
             if not body: errs.append(f'{r}行目：欄の名前（中身）が空です'); continue
             cur.setdefault('grid', []).append([body, ex])
@@ -152,7 +166,7 @@ def from_xlsx(path):
         errs.append('「節」の行が1つもありません')
     for x in secs:
         if x.get('table') and not x['table']['heads']:
-            errs.append(f'節「{x["name"]}」：表の最初の行数だけあって、表の列がありません')
+            errs.append(f'節「{x["name"]}」：表の名前や行数だけあって、表の列がありません')
         if x['id']:
             if not re.fullmatch(r'[a-z][a-z0-9_]*', x['id']):
                 errs.append(f'節「{x["name"]}」：記号「{x["id"]}」が壊れています（元に戻すか空にしてください）')
@@ -177,7 +191,7 @@ def main():
         s, m, d = read_html()
         old = {x['id']: x['name'] for x in d['secs']}
         secs = from_xlsx(sys.argv[2])
-        js = json.dumps({'secs': secs}, ensure_ascii=False, indent=1).replace('</', '<\\/')
+        js = json.dumps({'v': d.get('v', 1), 'secs': secs}, ensure_ascii=False, indent=1).replace('</', '<\\/')
         s = s[:m.start(2)] + js + s[m.end(2):]
         open(HTML, 'w', encoding='utf-8').write(s)
         write_xlsx(secs)

@@ -97,6 +97,29 @@ select{font:inherit;font-size:14px;padding:4px 8px;border:1px solid var(--line);
 .trio .row .lab.diff{border-color:var(--blue2)}
 .trio .row .lab.view{border-color:var(--navy)}
 
+/* 見るところ（画面だけ。3つまで）・選ぶ欄・1段の見たこと */
+.look{list-style:none;margin:6px 0 10px;padding:8px 12px;background:var(--gray);border-radius:3px;font-size:13px;color:var(--ink2);line-height:1.6}
+.look li::before{content:"・"}
+.look li.sh{color:var(--blue);margin-top:2px}
+.look li.sh::before{content:"撮るなら："}
+.picks{margin:10px 0}
+.pk{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:7px 0;border-bottom:1px solid var(--line)}
+.pk .pl{flex:0 0 14em;font-size:14px}
+.pk .ops{display:flex;flex-wrap:wrap;gap:6px;flex:1}
+.pk .o{font-size:14px;padding:4px 14px;border:1px solid var(--blue3);border-radius:999px;background:var(--paper);color:var(--ink2);cursor:pointer;user-select:none;-webkit-user-select:none}
+.pk .o.on{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:700}
+.fact1{margin:10px 0}
+.blk{margin:14px 0}
+.tblbox h3{margin:14px 0 2px}
+body:not(.pdf) .tblbox.norow h3,body:not(.pdf) .tblbox.norow .scroll{display:none}
+.addrow.t{font-size:14px;padding:6px 14px;color:var(--blue);border-color:var(--blue3);margin:8px 0 2px}
+select.aim{max-width:100%}
+body.pdf .pk{border:0;padding:1px 0}
+body.pdf .pk .pl{color:var(--ink2);font-size:13px;flex-basis:17em}
+body.pdf .pk .o:not(.on){display:none}
+body.pdf .pk .o.on{background:none;border:0;padding:0;margin-right:10px;color:var(--ink)}
+body.pdf .fact1{margin:6px 0}
+
 /* 写真 */
 .photos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:8px 0}
 .ph{margin:0;background:var(--paper);border:1px solid var(--line);border-radius:3px;overflow:hidden;position:relative}
@@ -168,6 +191,9 @@ td .f:focus{border-color:var(--blue);background:var(--paper)}
   .meta{grid-template-columns:1fr}
   .photos{grid-template-columns:1fr}
   .hint .two{grid-template-columns:1fr}
+  body:not(.pdf) .pk .pl{flex-basis:100%;font-size:13px;color:var(--ink2)}
+  body:not(.pdf) .pk .o{min-height:44px;display:inline-flex;align-items:center;padding:6px 16px;font-size:15px}
+  .addrow.t{min-height:44px;width:100%}
   .trio .row{grid-template-columns:1fr;gap:2px}
   .trio .lab{padding-top:0}
 }
@@ -176,7 +202,7 @@ td .f:focus{border-color:var(--blue);background:var(--paper)}
 /* PDF を作る間だけ（body.pdf）。スマホの幅でも A4 の組み方にする */
 body.pdf{background:#fff;font-size:15px;line-height:1.6;width:780px}
 body.pdf .wrap{width:760px;max-width:none;margin:0;padding:0}
-body.pdf .top,body.pdf .toast,body.pdf .guide,body.pdf .bar,body.pdf .camov,body.pdf .hint,body.pdf .del,body.pdf .drop,body.pdf .x,body.pdf .addrow,body.pdf .rmrow,body.pdf .addsec,body.pdf .screen{display:none !important}
+body.pdf .look,body.pdf .top,body.pdf .toast,body.pdf .guide,body.pdf .bar,body.pdf .camov,body.pdf .hint,body.pdf .del,body.pdf .drop,body.pdf .x,body.pdf .addrow,body.pdf .rmrow,body.pdf .addsec,body.pdf .screen{display:none !important}
 body.pdf .f{border:0;padding:0 0 2px;min-height:0;background:transparent;box-shadow:none}
 body.pdf .f:empty::before{content:""}
 body.pdf td .f{padding:0}
@@ -218,7 +244,7 @@ body.pdf .scroll{overflow:visible}
 @media print{
   body{background:#fff;font-size:11pt;line-height:1.55;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .wrap{max-width:none;padding:0;margin:0}
-  .top,.toast,.guide,.bar,.camov,.hint,.del,.drop,.x,.addrow,.rmrow,.addsec,.screen{display:none !important}
+  .look,.top,.toast,.guide,.bar,.camov,.hint,.del,.drop,.x,.addrow,.rmrow,.addsec,.screen{display:none !important}
   .f{border:0;padding:0 0 2px;min-height:0;background:transparent}
   .f:empty::before{content:""}
   .f.big,.free .f{min-height:0}
@@ -248,52 +274,43 @@ body.pdf .scroll{overflow:visible}
 
 <div class="wrap" id="doc">
 
-<div class="head" id="top"><div><div class="kicker">店舗視察報告</div><div class="sub">記入して PDF にする用紙</div></div></div>
-<p class="guide screen">店で<b>撮る・書く</b> → 最後に<b>要点</b>をまとめる → <b>PDF にする</b>。書いた中身はこの端末の中に自動で残ります。書かなかった欄は PDF に出ません。</p>
-<h1><span class="f" data-k="title" contenteditable="true" data-ph="題：何が分かったかを1文で（例：○○店はファサードを素で張り、値引きは奥の1か所にまとめている）"></span></h1>
+<div class="head" id="top"><div><div class="kicker">店舗視察報告</div><div class="sub screen">記入して PDF にする用紙</div></div></div>
+<p class="guide screen">店で見たことを<b>選ぶ・書く</b>（写真は撮れるときだけ。店内の撮影はその店の決まりに従う）→ 最後に<b>要点</b> → <b>PDF にする</b>。全部の節を埋めなくてよい。書かなかった欄は PDF に出ません。書いた中身はこの端末の中に自動で残ります。</p>
 
 <div class="meta">
   <div><label>見た店（社名・店名）</label><div class="f" contenteditable="true" data-ph="例：○○スポーツ ○○店"></div></div>
-  <div><label>種別</label><select data-k="kind"><option>競合店</option><option>自社店</option><option>異業種（ベンチマーク）</option></select></div>
-  <div><label>日時（曜日・時間帯）</label><div class="f" data-k="when" contenteditable="true" data-ph="例：2026-12-20（日）14:00〜15:00"></div></div>
-  <div><label>天気・気温</label><div class="f" contenteditable="true" data-ph="例：晴れ 最高9℃"></div></div>
-  <div><label>見た人（部署・役職）</label><div class="f" contenteditable="true" data-ph="実名は書かない。例：部署・役職"></div></div>
-  <div><label>比べる自社の店・週</label><div class="f" contenteditable="true" data-ph="例：自社 ○○店 同じ週"></div></div>
-  <div class="wide"><label>目的：何を確かめに行ったか（ここに戻って締める）</label><div class="f" contenteditable="true" data-ph="例：年末の初売り前に、競合がプロパーとクリアランスをどう分けて見せているか"></div></div>
+  <div><label>見た人（部署・役職）</label><div class="f" contenteditable="true" data-ph="例：部署・役職"></div></div>
+  <div class="wide"><label>目的：何を確かめに行ったか</label><div class="f" contenteditable="true" data-ph="例：年末の初売り前に、値引きをどこでどう見せているか"></div></div>
+  <div class="wide"><label>日時</label><div class="f" data-k="when" contenteditable="true" data-ph="例：2026-12-20（日）14:00"></div></div>
 </div>
 
-<!-- ───── 要点（1枚目） ───── -->
+<!-- ───── 観点の節 ───── -->
+<div id="secs"></div>
+
+<!-- ───── 要点（最後に書く。PDF では最初に出る） ───── -->
 <section id="youten">
-<h2><span class="n">0</span>要点</h2>
-<div class="hint screen"><b>1枚目だけ読めば分かるように</b>最後に書く。結論は3つまで。各節の「見立て」から、自社の数字が動くものだけを上げる。</div>
+<h2>要点</h2>
+<p class="hint screen">最後に書く。PDF ではここが最初に出る。ここだけ読めば分かるように。</p>
 
 <div class="key">
   <h3>結論（3つまで）</h3>
-  <div class="f big" contenteditable="true" data-ph="1. 見たこと＋だから自社は何をするか&#10;2.&#10;3."></div>
+  <div class="f big" data-k="key" contenteditable="true" data-ph="何を見て、だから自社は何をするか"></div>
 </div>
 
-<h3>要点の写真（2枚まで）</h3>
-<div class="photos" data-max="2"></div>
-<div class="drop"><button class="cam">カメラで撮る</button><button class="pick">写真を選ぶ</button><span class="dh">ドラッグ・Ctrl+V でも入ります</span></div>
+<div class="blk"><h3>自社との差</h3>
+<div class="f" contenteditable="true" data-ph="自社の同じ売場ではどうか。分からなければ「自社は未確認」"></div></div>
 
 <h3>自社で変えること</h3>
 <div class="scroll"><table class="tbl" data-tpl="act">
-<thead><tr><th>何を変えるか</th><th>どの部署</th><th>いつまでに</th><th>効いたかを確かめる数字</th><th class="screen"></th></tr></thead>
+<thead><tr><th>何を変えるか</th><th>狙う数字</th><th>何で確かめるか</th><th class="screen"></th></tr></thead>
 <tbody></tbody>
 </table></div>
 <button class="addrow" data-add="act">＋ 行を足す</button>
 
-<h3>利益に戻す：自社がこれをやったら、何がどう動くか</h3>
-<div class="formula">売上が増えるかではなく、粗利が残るかで見る：粗利率・在庫・販促費・人の手間がどう動くか</div>
-<div class="scroll"><table class="tbl" data-tpl="pl">
-<thead><tr><th>動く数字</th><th>向き</th><th>なぜ（見たことから）</th><th>確かめる数字</th></tr></thead>
-<tbody></tbody>
-</table></div>
-<p class="note screen">向きは「読めない」を選んでよい。根拠のない ↑ を置くほうが害が大きい。</p>
+<h3>要点の写真（2枚まで）</h3>
+<div class="photos" data-max="2"></div>
+<div class="drop"><button class="cam">カメラで撮る</button><button class="pick">写真を選ぶ</button><span class="dh">ドラッグ・Ctrl+V でも入ります</span></div>
 </section>
-
-<!-- ───── 観点の節 ───── -->
-<div id="secs"></div>
 
 <div class="addsec screen" hidden><span id="restore"></span></div>
 
@@ -306,207 +323,230 @@ body.pdf .scroll{overflow:visible}
 <!-- 用紙の形：ここは form.py が Excel から書き換える。手で直さない -->
 <script type="application/json" id="form">
 {
+ "v": 2,
  "secs": [
   {
    "id": "facade",
-   "name": "ファサード（入口の正面）",
-   "nav": "ファサード",
+   "name": "入口（ファサード）",
+   "nav": "入口",
    "look": [
-    "何の品種が主役か（中分類まで）",
-    "値引きなし（素）か、値引きか。POP の％表示",
-    "量：ラック・棚が何本か（目測）",
-    "月のテーマ・チラシの表紙と合っているか",
-    "気温で動く一般のお客様向けか、目的買い（競技・部活など）の品種か"
+    "入口でいちばん目立つ品種は何か",
+    "その品は値引きなしか、値引きか（POP の％）",
+    "看板・駐車場・入口の入りやすさ"
    ],
    "shoot": [
-    "店の正面を引きで1枚",
-    "入口に立って最初に見える景色",
-    "主役の品番と値札を寄りで",
-    "POP・のぼりを寄りで"
-   ]
-  },
-  {
-   "id": "pc",
-   "name": "プロパーとクリアランスの押し方",
-   "nav": "プロパー／クリアランス",
-   "look": [
-    "値引きの売場はどこか（入口・通路の端・奥・各売場の中）",
-    "値引きの表示（○％OFF・二重価格・赤札・ワゴン）",
-    "今シーズンの品にも値引きが付いているか",
-    "売れ筋を値引きせずに前に出しているか",
-    "値引き品と素の品を混ぜているか、分けているか"
+    "店の正面を引きで",
+    "主役の品と値札"
    ],
-   "shoot": [
-    "クリアランス売場を引きで",
-    "値引きの表示を寄りで（％が読めるように）",
-    "素で売っている売れ筋の棚",
-    "混ぜて置いている棚があればそこ"
-   ],
-   "grid": [
+   "pick": [
     [
-     "値引きの売場の場所",
-     ""
+     "入口の主役",
+     [
+      "値引きなしの品",
+      "値引きの品",
+      "両方"
+     ]
     ],
     [
-     "売場の中の値引きの割合（目測）",
-     "例：全体の2割、ウェアは5割"
-    ],
-    [
-     "値引きの表示のしかた",
-     ""
-    ],
-    [
-     "今シーズンの品の値引き",
-     "例：あり（ダウン30％OFF）"
-    ],
-    [
-     "素で前に出している品種",
-     ""
+     "入口の品の量",
+     [
+      "少ない",
+      "ふつう",
+      "多い（ラック・棚を何本も）"
+     ]
     ]
    ]
   },
   {
-   "id": "brand",
-   "name": "ブランドの演出とメーカーとの協力",
-   "nav": "ブランド",
+   "id": "pc",
+   "name": "値引きの出し方",
+   "nav": "値引き",
    "look": [
-    "どのブランドが、どこに、どれだけの面積で置かれているか（ブランドの区画・壁面）",
-    "演出の作り：メーカーの什器・グラフィック・マネキン・映像か、店が作ったものか",
-    "新作・限定品・先行発売・別注（この店だけの品）があるか",
-    "色・サイズの揃い方（そのブランドの品揃えの深さ）",
-    "値引きしているブランド／していないブランド（ブランドの値打ちを守っているか）",
-    "メーカーの人がいるか（派遣の販売員・試し履き会・計測会）",
-    "自社では扱いが無い、または少ないブランド",
-    "メーカーがお金・人を出しているかは、見て分かる範囲（メーカーのロゴ入りの什器、メーカーの制服）だけ書く。分からないことは推測しない"
+    "値引きの売場はどこにあるか",
+    "今シーズンの品にも値引きが付いているか",
+    "売れ筋を値引きせずに前に出しているか"
    ],
    "shoot": [
-    "ブランドの区画を引きで（面積が分かるように）",
-    "メーカーの什器・グラフィック・マネキン",
-    "新作・限定・別注の表示",
-    "ブランドの品の値引きの表示"
+    "値引きの表示（％が読めるように）",
+    "値引きなしで売っている売れ筋の棚"
+   ],
+   "pick": [
+    [
+     "値引きの売場の場所",
+     [
+      "入口",
+      "通路の端",
+      "奥",
+      "各売場の中"
+     ]
+    ],
+    [
+     "売場の中の値引きの割合（目測）",
+     [
+      "1割まで",
+      "2〜3割",
+      "半分くらい",
+      "半分より多い"
+     ]
+    ],
+    [
+     "今シーズンの品の値引き",
+     [
+      "あり",
+      "なし",
+      "分からない"
+     ]
+    ],
+    [
+     "値引きの表示",
+     [
+      "％OFF",
+      "二重価格",
+      "赤札",
+      "ワゴン"
+     ]
+    ]
+   ],
+   "table": {
+    "heads": [
+     "品名・品番",
+     "この店の売価",
+     "自社の売価"
+    ],
+    "ex": "例：メーカー・品名・品番",
+    "rows": 0,
+    "title": "同じ品番の売価を比べる"
+   }
+  },
+  {
+   "id": "brand",
+   "name": "ブランド",
+   "nav": "ブランド",
+   "look": [
+    "どのブランドが広く置かれているか",
+    "メーカーの什器・マネキン・販売員が入っているか",
+    "新作・限定・別注があるか。値引きしているブランドはどれか"
+   ],
+   "shoot": [
+    "ブランドの区画を引きで",
+    "メーカーの什器・新作の表示"
+   ],
+   "pick": [
+    [
+     "演出を作っているのは",
+     [
+      "メーカー",
+      "店",
+      "両方",
+      "分からない"
+     ]
+    ],
+    [
+     "メーカーの人",
+     [
+      "いた",
+      "いない",
+      "分からない"
+     ]
+    ],
+    [
+     "新作・限定・別注",
+     [
+      "あり",
+      "なし",
+      "分からない"
+     ]
+    ]
    ],
    "table": {
     "heads": [
      "ブランド",
-     "場所と面積（目測）",
-     "演出（メーカーの什器か店か）",
-     "新作・限定・別注",
-     "値引き",
-     "メーカーの人"
+     "場所と広さ（目測）",
+     "演出と値引き"
     ],
     "ex": "例：ブランド名",
-    "rows": 1
+    "rows": 0,
+    "title": "目立ったブランドを書く"
    }
   },
   {
-   "id": "flow",
-   "name": "売場の流れとコーナー（目的買い）",
-   "nav": "売場の流れ",
+   "id": "floor",
+   "name": "売場と販促",
+   "nav": "売場・販促",
    "look": [
-    "入口から奥への部門の並び",
-    "量を張っている売場（異常値売場）はどこで何か",
-    "目的買いの売場（部活・登山・ゴルフ）の場所と広さ",
+    "量を張っている売場はどこで、何の品種か",
     "欠品・棚の空き",
-    "通路の広さ・見通し"
+    "チラシ・アプリに出ている品が売場に出ているか"
    ],
    "shoot": [
-    "入口から奥を見通す1枚",
     "量を張っている売場",
-    "欠品・棚の空きがあればそこ"
-   ]
-  },
-  {
-   "id": "price",
-   "name": "価格：同じ品番を比べる",
-   "nav": "価格",
-   "look": [
-    "自社でも扱う品番を3〜5点選ぶ（メーカー名・品名・品番）",
-    "売価と、素か値引きか",
-    "まとめ買い・セットの割引"
+    "店内の販促物・会員の案内"
    ],
-   "shoot": [
-    "値札を寄りで（品番と売価が読めるように）"
-   ],
-   "table": {
-    "heads": [
-     "メーカー・品名・品番",
-     "この店の売価",
-     "素／値引き",
-     "自社の売価",
-     "差"
+   "pick": [
+    [
+     "欠品・棚の空き",
+     [
+      "目立つ",
+      "少しある",
+      "ほぼ無い"
+     ]
     ],
-    "ex": "例：メーカー・品名・品番",
-    "rows": 2
-   }
-  },
-  {
-   "id": "promo",
-   "name": "販促（チラシ・POP・会員・アプリ）",
-   "nav": "販促",
-   "look": [
-    "今週のチラシの表紙と、売場で同じ品が出ているか",
-    "会員・アプリのクーポンの案内",
-    "チラシ・POP がブランドを打ち出しているか、価格を打ち出しているか",
-    "イベント・体験会"
-   ],
-   "shoot": [
-    "店内の販促物",
-    "会員・アプリの案内"
+    [
+     "販促が打ち出しているもの",
+     [
+      "価格",
+      "ブランド",
+      "会員・アプリ",
+      "イベント・体験会"
+     ]
+    ]
    ]
   },
   {
-   "id": "people",
-   "name": "人と接客",
-   "nav": "人と接客",
+   "id": "human",
+   "name": "人とお客様",
+   "nav": "人・お客様",
    "look": [
-    "売場にいた人の数（どの売場に何人）",
-    "声をかけられたか・専門の話ができたか",
-    "レジの待ち（人数・分）",
-    "品出し・売場づくりをしていた時間帯か"
+    "売場にいた店の人の数。声をかけられたか",
+    "客層と混み具合",
+    "お客様が手に取っていた売場"
    ],
    "shoot": [
-    "（人は撮らない。メモで残す）"
-   ]
-  },
-  {
-   "id": "cust",
-   "name": "お客様",
-   "nav": "お客様",
-   "look": [
-    "客層（年代・家族連れ・1人）",
-    "混み具合（駐車場・店内）",
-    "お客様が手に取っていた売場",
-    "何も買わずに出ていく人の多さ"
+    "人の顔が写る写真は撮らない。混み具合は遠景で"
    ],
-   "shoot": [
-    "お客様の顔が写る写真は使わない。売場の混み具合は遠景で"
-   ]
-  },
-  {
-   "id": "outside",
-   "name": "外観と立地",
-   "nav": "外観",
-   "look": [
-    "看板の見え方・入口の入りやすさ",
-    "駐車場の広さと埋まり方",
-    "周りの店（同じ商業施設の店）"
-   ],
-   "shoot": [
-    "道路から見た看板",
-    "駐車場"
-   ]
-  },
-  {
-   "id": "pre",
-   "name": "店に行く前に見たもの（チラシ・Web・口コミ）",
-   "nav": "行く前",
-   "look": [
-    "今週のチラシ・Web の企画",
-    "SNS・アプリの告知",
-    "地図アプリの口コミで多い不満と良い点"
-   ],
-   "shoot": [
-    "チラシ・画面の画像（画面の写しでよい）"
+   "pick": [
+    [
+     "混み具合",
+     [
+      "空いている",
+      "ふつう",
+      "混んでいる"
+     ]
+    ],
+    [
+     "声かけ",
+     [
+      "あった",
+      "なかった"
+     ]
+    ],
+    [
+     "レジの待ち",
+     [
+      "なし",
+      "2〜3人",
+      "それより多い"
+     ]
+    ],
+    [
+     "客層",
+     [
+      "家族連れ",
+      "学生",
+      "大人1人",
+      "年配"
+     ]
+    ]
    ]
   },
   {
@@ -522,7 +562,7 @@ body.pdf .scroll{overflow:visible}
 <script>
 (function(){
 /* 節の定義は上の id="form" にある（用紙の形の Excel から作る。form.py）。保存したファイルを開き直したときは作り直さない */
-var SECS=JSON.parse(document.getElementById('form').textContent).secs;
+var FORM=JSON.parse(document.getElementById('form').textContent), SECS=FORM.secs, FV=String(FORM.v||1);
 
 var secs=document.getElementById('secs');
 var built=secs.children.length>0;
@@ -530,33 +570,33 @@ var built=secs.children.length>0;
 function ed(ph,big){return '<div class="f'+(big?' big':'')+'" contenteditable="true" data-ph="'+esc(ph)+'"></div>';}
 
 function secHtml(s,i){
-    var h='<section class="sec" data-id="'+esc(s.id)+'" data-name="'+esc(s.name)+'">';
+    var h='<section class="sec" data-id="'+esc(s.id)+'" data-name="'+esc(s.name)+'" data-nav="'+esc(s.nav||s.name)+'">';
     h+='<h2><span class="n">'+(i+1)+'</span>'+esc(s.name)+'</h2>';
     var look=s.look||[], shoot=s.shoot||[], max=+s.max||0;
     var drop='<div class="photos"'+(max?' data-max="'+max+'"':'')+'></div><div class="drop"><button class="cam">カメラで撮る</button><button class="pick">写真を選ぶ</button>'+(max?'<span class="lim">写真は'+max+'枚まで</span>':'<span class="dh">ドラッグ・Ctrl+V でも入ります</span>')+'</div>';
     if(s.free) return h+drop+'<div class="free">'+ed(s.free,true)+'</div></section>';
     if(look.length||shoot.length){
-      h+='<details class="hint screen"><summary>見るところ・撮るもの（'+look.length+'）</summary><div class="two"><div><b>見るところ</b><ul>'+look.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul></div>';
-      h+='<div><b>撮るもの</b><ul>'+shoot.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul></div></div></details>';
+      h+='<ul class="look screen">'+look.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+(shoot.length?'<li class="sh">'+shoot.map(esc).join('／')+'</li>':'')+'</ul>';
+    }
+    /* 選ぶ欄：押すと付き、もう一度押すと外れる。いくつ選んでもよい */
+    if(s.pick&&s.pick.length){
+      h+='<div class="picks">'+s.pick.map(function(p){return '<div class="pk"><span class="pl">'+esc(p[0])+'</span><span class="ops">'+p[1].map(function(o){return '<span class="o" role="button" tabindex="0" aria-pressed="false">'+esc(o)+'</span>';}).join('')+'</span></div>';}).join('')+'</div>';
     }
     if(s.grid&&s.grid.length){
       h+='<div class="scroll"><table><tbody>'+s.grid.map(function(g){return '<tr><td class="gl">'+esc(g[0])+'</td><td>'+ed(g[1]||'')+'</td></tr>';}).join('')+'</tbody></table></div>';
     }
-    if(s.table&&s.table.heads.length){
-      h+='<div class="scroll"><table class="tbl" data-tpl="'+esc(s.id)+'" data-cols="'+s.table.heads.length+'"><thead><tr>'+s.table.heads.map(function(x){return '<th>'+esc(x)+'</th>';}).join('')+'<th class="screen"></th></tr></thead><tbody></tbody></table></div>';
-      h+='<button class="addrow" data-add="'+esc(s.id)+'">＋ 行を足す</button>';
-    }
+    h+='<div class="fact1">'+ed('見たこと：場所・品種・数（目測でよい）。感想より、見えたこと',true)+'</div>';
     h+=drop;
-    h+='<div class="trio">';
-    h+='<div class="row"><div class="lab fact">見たこと<small>事実・数・目測</small></div>'+ed('写真に写っていること、数えたこと。感想は書かない',true)+'</div>';
-    h+='<div class="row"><div class="lab diff">自社との差<small>同じ週の自社</small></div>'+ed('自社の同じ売場ではどうか。分からなければ「自社は未確認」')+'</div>';
-    h+='<div class="row"><div class="lab view">見立て<small>→ 今のままで売れるか</small></div>'+ed('→ 自社のやり方のどこが問題か／まねる・まねない、とその理由')+'</div>';
-    return h+'</div></section>';
+    if(s.table&&s.table.heads.length){
+      h+='<div class="tblbox">'+(s.table.title?'<h3>'+esc(s.table.title)+'</h3>':'')+'<div class="scroll"><table class="tbl" data-tpl="'+esc(s.id)+'" data-cols="'+s.table.heads.length+'"><thead><tr>'+s.table.heads.map(function(x){return '<th>'+esc(x)+'</th>';}).join('')+'<th class="screen"></th></tr></thead><tbody></tbody></table></div></div>';
+      h+='<button class="addrow t" data-add="'+esc(s.id)+'">＋ '+esc(s.table.title||'行を足す')+'</button>';
+    }
+    return h+'</section>';
 }
 if(!built){
+  secs.dataset.v=FV;
   SECS.forEach(function(s,i){secs.insertAdjacentHTML('beforeend',secHtml(s,i));});
   addRow('act');
-  ['売上（客数・客単価）','粗利率（素と値引きの割合）','在庫','販促費・メーカー負担','人時'].forEach(function(n){addRow('pl',n);});
   SECS.forEach(function(s){if(s.table)for(var k=0;k<(+s.table.rows||0);k++)addRow(s.id);});
 }
 
@@ -564,7 +604,11 @@ if(!built){
 function addRow(tpl,first){
   var tb=document.querySelector('table[data-tpl="'+tpl+'"] tbody'); if(!tb) return;
   var r;
-  if(tpl==='act') r='<td>'+ed('例：ファサードの値引きPOPをやめ、素の売れ筋を前に')+'</td><td>'+ed('例：売場づくりの担当')+'</td><td>'+ed('')+'</td><td>'+ed('例：値引きなしで売れた割合（店・半月）')+'</td><td class="screen"><button class="rmrow">×</button></td>';
+  if(tpl==='act'){
+    /* 前の作りの報告（4列）には前の形の行を足す */
+    if(tb.parentNode.querySelectorAll('thead th:not(.screen)').length===4) r='<td>'+ed('')+'</td><td>'+ed('')+'</td><td>'+ed('')+'</td><td>'+ed('')+'</td><td class="screen"><button class="rmrow">×</button></td>';
+    else r='<td>'+ed('例：入口の値引きの POP をやめ、値引きなしの売れ筋を前に出す')+'</td><td><select class="aim"><option>―</option><option>売上（客数・客単価）</option><option>粗利率（値引きを減らす）</option><option>在庫</option><option>メーカーの負担</option><option>人の手間</option></select></td><td>'+ed('例：値引きなしで売れた割合（店・半月）')+'</td><td class="screen"><button class="rmrow">×</button></td>';
+  }
   if(tpl==='pl') r='<td>'+first+'</td><td><select class="arrow"><option>―</option><option>↑ 上がる</option><option>→ 変わらない</option><option>↓ 下がる</option><option>読めない</option></select></td><td>'+ed('')+'</td><td>'+ed('')+'</td>';
   if(!r){ /* 節の表：列の数は表に書いてある */
     var tbl=tb.parentNode, n=+tbl.dataset.cols||5, sd=SECS.filter(function(x){return x.id===tpl;})[0], ex=sd&&sd.table&&sd.table.ex||'';
@@ -627,7 +671,8 @@ document.addEventListener('click',function(e){
   else if(t.classList.contains('pick')){target=photosOf(t.parentNode);fileIn.click();}
   else if(t.classList.contains('x')){t.parentNode.remove();dirty();}
   else if(t.classList.contains('addrow')){addRow(t.dataset.add);}
-  else if(t.classList.contains('rmrow')){t.closest('tr').remove();dirty();}
+  else if(t.classList.contains('o')&&t.closest('.pk')){var on=t.classList.toggle('on');t.setAttribute('aria-pressed',on?'true':'false');dirty();}
+  else if(t.classList.contains('rmrow')){t.closest('tr').remove();labelCells();dirty();}
   else if(t.classList.contains('del')){var s=t.closest('section');s.hidden=true;s.classList.add('off');restoreList();dirty();}
   else if(t.dataset.restore){var s2=document.querySelector('section[data-id="'+t.dataset.restore+'"]');s2.hidden=false;s2.classList.remove('off');restoreList();dirty();}
 });
@@ -656,6 +701,7 @@ document.addEventListener('paste',function(e){
     e.preventDefault(); document.execCommand('insertText',false,tx);
   }
 });
+document.addEventListener('keydown',function(e){var t=e.target;if((e.key==='Enter'||e.key===' ')&&t.classList&&t.classList.contains('o')&&t.closest('.pk')){e.preventDefault();t.click();}});
 document.addEventListener('input',dirty);
 document.addEventListener('change',function(e){if(e.target.tagName==='SELECT')dirty();});
 
@@ -666,11 +712,14 @@ function restoreList(){
 restoreList();
 
 /* 空の節・空の行は印刷しない */
+function filled(el){return Array.prototype.some.call(el.querySelectorAll('.f'),function(f){return f.dataset.k!=='when'&&f.textContent.trim()!=='';})||!!el.querySelector('.ph')||!!el.querySelector('.pk .o.on');}
 function hasText(el){return Array.prototype.some.call(el.querySelectorAll('.f'),function(f){return f.textContent.trim()!=='';});}
 function markEmpty(){
   document.querySelectorAll('.empty').forEach(function(x){x.classList.remove('empty');});
   document.querySelectorAll('#secs section').forEach(function(s){
-    if(!hasText(s)&&!s.querySelector('.ph')) s.classList.add('empty');
+    if(!filled(s)) s.classList.add('empty');
+    s.querySelectorAll('.pk').forEach(function(k){if(!k.querySelector('.o.on'))k.classList.add('empty');});
+    s.querySelectorAll('.fact1').forEach(function(k){if(!hasText(k))k.classList.add('empty');});
     s.querySelectorAll('.trio .row').forEach(function(r){if(!hasText(r))r.classList.add('empty');});
   });
   document.querySelectorAll('tbody tr').forEach(function(tr){
@@ -678,10 +727,11 @@ function markEmpty(){
     if(!hasText(tr)&&(!sel||sel.selectedIndex===0)) tr.classList.add('empty');
   });
   /* 中身の無い見出しの欄・表は出さない */
+  document.querySelectorAll('#youten .blk').forEach(function(x){if(!hasText(x))x.classList.add('empty');});
   document.querySelectorAll('.meta>div').forEach(function(x){if(x.querySelector('.f')&&!hasText(x))x.classList.add('empty');});
   document.querySelectorAll('table.tbl').forEach(function(t){
     if(t.querySelectorAll('tbody tr:not(.empty)').length) return;
-    var w=t.closest('.scroll')||t; w.classList.add('empty');
+    var w=t.closest('.tblbox')||t.closest('.scroll')||t; w.classList.add('empty');
     var p=w.previousElementSibling; while(p&&(p.tagName==='H3'||p.classList.contains('formula'))){p.classList.add('empty');p=p.previousElementSibling;}
     var n=w.nextElementSibling; if(n&&n.classList.contains('addrow')) n.classList.add('empty');
   });
@@ -708,11 +758,22 @@ var DOC=document.getElementById('doc');
 
 
 /* ───── 節の目次・表の見出し・日時 ───── */
-var NAV=[['top','基本'],['youten','要点']].concat(SECS.map(function(x){return [x.id,x.nav||x.name];}));
+var OLDNAV={facade:'ファサード',pc:'プロパー／クリアランス',brand:'ブランド',flow:'売場の流れ',price:'価格',promo:'販促',people:'人と接客',cust:'お客様',outside:'外観',pre:'行く前'};
+function navList(){
+  var l=[['top','基本']], y=document.getElementById('youten'), box=document.getElementById('secs');
+  var first=y&&box&&(y.compareDocumentPosition(box)&Node.DOCUMENT_POSITION_FOLLOWING);
+  if(first) l.push(['youten','要点']);
+  document.querySelectorAll('#secs section').forEach(function(s){
+    var d=SECS.filter(function(x){return x.id===s.dataset.id;})[0];
+    l.push([s.dataset.id,s.dataset.nav||OLDNAV[s.dataset.id]||(d&&(d.nav||d.name))||s.dataset.name]);
+  });
+  if(!first) l.push(['youten','要点']);
+  return l;
+}
 function navTarget(id){return id==='top'?document.getElementById('top'):id==='youten'?document.getElementById('youten'):document.querySelector('#secs section[data-id="'+id+'"]');}
 function buildNav(){
   var nav=document.getElementById('nav');
-  nav.innerHTML=NAV.filter(function(n){var t=navTarget(n[0]);return t&&!t.hidden;}).map(function(n){return '<a data-go="'+esc(n[0])+'"><i></i>'+esc(n[1])+'</a>';}).join('');
+  nav.innerHTML=navList().filter(function(n){var t=navTarget(n[0]);return t&&!t.hidden;}).map(function(n){return '<a data-go="'+esc(n[0])+'"><i></i>'+esc(n[1])+'</a>';}).join('');
   nav.querySelectorAll('a').forEach(function(a){a.onclick=function(){var t=navTarget(a.dataset.go);if(t)t.scrollIntoView({block:'start'});};});
   updateNav();spy();
 }
@@ -720,7 +781,7 @@ function updateNav(){
   document.querySelectorAll('#nav a').forEach(function(a){
     var t=navTarget(a.dataset.go); if(!t) return;
     var box=a.dataset.go==='top'?document.querySelector('#doc .meta'):t;
-    var done=Array.prototype.some.call(box.querySelectorAll('.f'),function(f){return f.dataset.k!=='when'&&f.textContent.trim()!=='';})||(a.dataset.go!=='top'&&!!t.querySelector('.ph'));
+    var done=filled(box);
     a.classList.toggle('done',done);
   });
 }
@@ -737,6 +798,7 @@ function labelCells(){
   document.querySelectorAll('#doc table.tbl').forEach(function(t){
     var hs=Array.prototype.map.call(t.querySelectorAll('thead th'),function(th){return th.textContent;});
     t.querySelectorAll('tbody tr').forEach(function(tr){Array.prototype.forEach.call(tr.children,function(td,i){if(!td.classList.contains('screen')&&hs[i])td.setAttribute('data-l',hs[i]);});});
+    var bx=t.closest('.tblbox'); if(bx) bx.classList.toggle('norow',!t.querySelector('tbody tr'));
   });
 }
 function stampWhen(){
@@ -745,6 +807,7 @@ function stampWhen(){
 }
 function addMissing(){
   var box=document.getElementById('secs'); if(!box) return;
+  if((box.dataset.v||'1')!==FV) return; /* 前の作りの報告は、書いたときの節のまま開く */
   /* 今の形にあって前の報告に無い節を、今の形の順番の位置に足す。足したら番号を振り直す */
   var added=false;
   SECS.forEach(function(s,i){
@@ -768,8 +831,8 @@ function idb(){return new Promise(function(ok){try{var r=indexedDB.open('store-v
 function dbDo(mode,fn){return idb().then(function(db){if(!db)return null;return new Promise(function(ok){try{var t=db.transaction('d',mode),q=fn(t.objectStore('d'));t.oncomplete=function(){ok(q&&q.result);};t.onerror=function(){ok(null);};}catch(e){ok(null);}});});}
 function syncSel(){document.querySelectorAll('#doc select').forEach(function(s){Array.prototype.forEach.call(s.options,function(o,i){if(i===s.selectedIndex)o.setAttribute('selected','');else o.removeAttribute('selected');});});}
 function shopOf(){return document.querySelector('#doc .meta .f').textContent.trim();}
-function titleOf(){return document.querySelector('#doc h1 .f').textContent.trim();}
-function hasAny(){return Array.prototype.some.call(DOC.querySelectorAll('.f'),function(f){return f.dataset.k!=='when'&&f.textContent.trim()!=='';})||!!DOC.querySelector('.ph');}
+function titleOf(){var h=document.querySelector('#doc h1 .f')||document.querySelector('#doc .f[data-k="key"]');return h?h.textContent.trim().split('\n')[0].slice(0,60):'';}
+function hasAny(){return filled(DOC);}
 function saveCur(){
   if(!ready||!curId||!hasAny()) return Promise.resolve(null);
   syncSel();
@@ -899,7 +962,6 @@ async function makePdf(){
       var el=units[u]; if(!el) continue;
       var rc=el.getBoundingClientRect(); if(rc.height<2) continue;
       if(u>=3&&y>0) y+=4;
-      if(u===4&&y>0) newPage(); /* 要点のあとは改ページ */
       var sc=Math.min(2,Math.sqrt(12e6/(rc.width*rc.height)));
       var c=await window.html2canvas(el,{scale:sc,backgroundColor:'#ffffff',logging:false,windowWidth:900});
       var k=PW/c.width, px=c.width/rc.width;
