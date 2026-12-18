@@ -108,6 +108,7 @@ select{font:inherit;font-size:14px;padding:4px 8px;border:1px solid var(--line);
 .pk .ops{display:flex;flex-wrap:wrap;gap:6px;flex:1}
 .pk .o{font-size:14px;padding:4px 14px;border:1px solid var(--blue3);border-radius:999px;background:var(--paper);color:var(--ink2);cursor:pointer;user-select:none;-webkit-user-select:none}
 .pk .o.on{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:700}
+.meta .pk{border:0;padding:0}
 .fact1{margin:10px 0}
 .blk{margin:14px 0}
 .tblbox h3{margin:14px 0 2px}
@@ -280,6 +281,7 @@ body.pdf .scroll{overflow:visible}
 <div class="meta">
   <div><label>見た店（社名・店名）</label><div class="f" contenteditable="true" data-ph="例：○○スポーツ ○○店"></div></div>
   <div><label>見た人（部署・役職）</label><div class="f" contenteditable="true" data-ph="例：部署・役職"></div></div>
+  <div class="wide"><label>店の種別（1つ選ぶ）</label><div class="pk one"><span class="ops"><span class="o" role="button" tabindex="0" aria-pressed="false">ロードサイド（単独の店）</span><span class="o" role="button" tabindex="0" aria-pressed="false">モール・ショッピングセンターの中</span><span class="o" role="button" tabindex="0" aria-pressed="false">駅前・街なか</span><span class="o" role="button" tabindex="0" aria-pressed="false">アウトレット</span><span class="o" role="button" tabindex="0" aria-pressed="false">その他</span></span></div></div>
   <div class="wide"><label>目的：何を確かめに行ったか</label><div class="f" contenteditable="true" data-ph="例：年末の初売り前に、値引きをどこでどう見せているか"></div></div>
   <div class="wide"><label>日時</label><div class="f" data-k="when" contenteditable="true" data-ph="例：2026-12-20（日）14:00"></div></div>
 </div>
@@ -327,16 +329,16 @@ body.pdf .scroll{overflow:visible}
  "secs": [
   {
    "id": "facade",
-   "name": "入口（ファサード）",
-   "nav": "入口",
+   "name": "ファサードと目立つコーナー",
+   "nav": "ファサード",
    "look": [
-    "入口でいちばん目立つ品種は何か",
-    "その品は値引きなしか、値引きか（POP の％）",
+    "入口でいちばん目立つ品種は何か。値引きなしか、値引きか",
+    "入口のほかに目立つコーナー（通路の端・中央・奥の壁）はどこで、何を置いているか",
     "看板・駐車場・入口の入りやすさ"
    ],
    "shoot": [
     "店の正面を引きで",
-    "主役の品と値札"
+    "主役の品と値札、目立つコーナー"
    ],
    "pick": [
     [
@@ -354,8 +356,25 @@ body.pdf .scroll{overflow:visible}
       "ふつう",
       "多い（ラック・棚を何本も）"
      ]
+    ],
+    [
+     "入口のほかに目立つコーナー",
+     [
+      "あった",
+      "なかった"
+     ]
     ]
-   ]
+   ],
+   "table": {
+    "heads": [
+     "場所",
+     "品種・ブランド",
+     "値引きなし／値引き"
+    ],
+    "ex": "例：中央の通路の端",
+    "rows": 0,
+    "title": "目立ったコーナーを書く"
+   }
   },
   {
    "id": "pc",
@@ -474,12 +493,12 @@ body.pdf .scroll{overflow:visible}
    "name": "売場と販促",
    "nav": "売場・販促",
    "look": [
-    "量を張っている売場はどこで、何の品種か",
+    "目的買いの売場（部活・登山・ゴルフなど）の場所と広さ",
     "欠品・棚の空き",
     "チラシ・アプリに出ている品が売場に出ているか"
    ],
    "shoot": [
-    "量を張っている売場",
+    "欠品・棚の空き",
     "店内の販促物・会員の案内"
    ],
    "pick": [
@@ -671,7 +690,7 @@ document.addEventListener('click',function(e){
   else if(t.classList.contains('pick')){target=photosOf(t.parentNode);fileIn.click();}
   else if(t.classList.contains('x')){t.parentNode.remove();dirty();}
   else if(t.classList.contains('addrow')){addRow(t.dataset.add);}
-  else if(t.classList.contains('o')&&t.closest('.pk')){var on=t.classList.toggle('on');t.setAttribute('aria-pressed',on?'true':'false');dirty();}
+  else if(t.classList.contains('o')&&t.closest('.pk')){var on=t.classList.toggle('on');t.setAttribute('aria-pressed',on?'true':'false');if(on&&t.closest('.pk').classList.contains('one'))t.closest('.pk').querySelectorAll('.o.on').forEach(function(x){if(x!==t){x.classList.remove('on');x.setAttribute('aria-pressed','false');}});dirty();}
   else if(t.classList.contains('rmrow')){t.closest('tr').remove();labelCells();dirty();}
   else if(t.classList.contains('del')){var s=t.closest('section');s.hidden=true;s.classList.add('off');restoreList();dirty();}
   else if(t.dataset.restore){var s2=document.querySelector('section[data-id="'+t.dataset.restore+'"]');s2.hidden=false;s2.classList.remove('off');restoreList();dirty();}
@@ -728,7 +747,7 @@ function markEmpty(){
   });
   /* 中身の無い見出しの欄・表は出さない */
   document.querySelectorAll('#youten .blk').forEach(function(x){if(!hasText(x))x.classList.add('empty');});
-  document.querySelectorAll('.meta>div').forEach(function(x){if(x.querySelector('.f')&&!hasText(x))x.classList.add('empty');});
+  document.querySelectorAll('.meta>div').forEach(function(x){if(x.querySelector('.f')?!hasText(x):(x.querySelector('.pk')&&!x.querySelector('.o.on')))x.classList.add('empty');});
   document.querySelectorAll('table.tbl').forEach(function(t){
     if(t.querySelectorAll('tbody tr:not(.empty)').length) return;
     var w=t.closest('.tblbox')||t.closest('.scroll')||t; w.classList.add('empty');
