@@ -40,7 +40,7 @@ section,#top{scroll-margin-top:110px}
 .guide{font-size:13px;color:var(--ink2);background:var(--gray);padding:8px 12px;border-radius:3px;margin:0 0 14px}
 .guide b{color:var(--navy)}
 /* 知らせ（下に少し出て消える） */
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--navy);color:#fff;font-size:13px;padding:8px 16px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:40;max-width:90vw;text-align:center}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--navy);color:#fff;font-size:13px;padding:8px 16px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:40;max-width:90vw;text-align:center;white-space:nowrap}
 .toast.show{opacity:.95}
 @media (prefers-reduced-motion:reduce){.toast{transition:none}}
 /* 畳んだ案内 */
@@ -51,6 +51,9 @@ details.hint summary::before{content:"＋ "}
 details.hint[open] summary::before{content:"－ "}
 details.hint .two{padding:0 14px 10px}
 td.gl{width:14em;color:var(--ink2);font-size:14px}
+body:not(.pdf) .free .f{min-height:8em}
+.free{margin-top:10px}
+.drop .lim{font-size:13px;color:var(--ink2);flex-basis:100%;text-align:center}
 .bar .t{font-weight:700;margin-right:auto}
 .bar button{font:inherit;font-size:13px;border:1px solid #fff;background:transparent;color:#fff;padding:4px 12px;border-radius:3px;cursor:pointer}
 .bar button.main{background:#fff;color:var(--ink);font-weight:700}
@@ -216,7 +219,7 @@ body.pdf .scroll{overflow:visible}
   .top,.toast,.guide,.bar,.camov,.hint,.del,.drop,.x,.addrow,.rmrow,.addsec,.screen{display:none !important}
   .f{border:0;padding:0 0 2px;min-height:0;background:transparent}
   .f:empty::before{content:""}
-  .f.big{min-height:0}
+  .f.big,.free .f{min-height:0}
   td .f{padding:0}
   h2{margin:22px 0 8px;padding-top:8px;break-after:avoid}
   section{break-inside:auto}
@@ -334,7 +337,8 @@ var SECS=[
   shoot:['道路から見た看板','駐車場']},
  {id:'pre',name:'店に行く前に見たもの（チラシ・Web・口コミ）',
   look:['今週のチラシ・Web の企画','SNS・アプリの告知','地図アプリの口コミで多い不満と良い点'],
-  shoot:['チラシ・画面の画像（画面の写しでよい）']}
+  shoot:['チラシ・画面の画像（画面の写しでよい）']},
+ {id:'other',name:'その他',free:true,max:5}
 ];
 
 var secs=document.getElementById('secs');
@@ -342,10 +346,13 @@ var built=secs.children.length>0;
 
 function ed(ph,big){return '<div class="f'+(big?' big':'')+'" contenteditable="true" data-ph="'+ph+'"></div>';}
 
-if(!built){
-  SECS.forEach(function(s,i){
+function secHtml(s,i){
     var h='<section class="sec" data-id="'+s.id+'" data-name="'+s.name+'">';
     h+='<h2><span class="n">'+(i+1)+'</span>'+s.name+'</h2>';
+    if(s.free){
+      h+='<div class="photos" data-max="'+s.max+'"></div><div class="drop"><button class="cam">カメラで撮る</button><button class="pick">写真を選ぶ</button><span class="lim">写真は'+s.max+'枚まで</span></div>';
+      return h+'<div class="free">'+ed('気づいたこと、気になったことを自由に',true)+'</div></section>';
+    }
     h+='<details class="hint screen"><summary>見るところ・撮るもの（'+s.look.length+'）</summary><div class="two"><div><b>見るところ</b><ul>'+s.look.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul></div>';
     h+='<div><b>撮るもの</b><ul>'+s.shoot.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul></div></div></details>';
     if(s.grid){
@@ -360,9 +367,10 @@ if(!built){
     h+='<div class="row"><div class="lab fact">見たこと<small>事実・数・目測</small></div>'+ed('写真に写っていること、数えたこと。感想は書かない',true)+'</div>';
     h+='<div class="row"><div class="lab diff">自社との差<small>同じ週の自社</small></div>'+ed('自社の同じ売場ではどうか。分からなければ「自社は未確認」')+'</div>';
     h+='<div class="row"><div class="lab view">見立て<small>→ 今のままで売れるか</small></div>'+ed('→ 自社のやり方のどこが問題か／まねる・まねない、とその理由')+'</div>';
-    h+='</div></section>';
-    secs.insertAdjacentHTML('beforeend',h);
-  });
+    return h+'</div></section>';
+}
+if(!built){
+  SECS.forEach(function(s,i){secs.insertAdjacentHTML('beforeend',secHtml(s,i));});
   addRow('act');
   ['売上（客数・客単価）','粗利率（素と値引きの割合）','在庫','販促費・メーカー負担','人時'].forEach(function(n){addRow('pl',n);});
   SECS.forEach(function(s){if(s.table)for(var k=0;k<s.table.rows;k++)addRow(s.table.tpl);});
@@ -516,7 +524,7 @@ var DOC=document.getElementById('doc');
 
 
 /* ───── 節の目次・表の見出し・日時 ───── */
-var NAV=[['top','基本'],['youten','要点'],['facade','ファサード'],['pc','プロパー／クリアランス'],['brand','ブランド'],['flow','売場の流れ'],['price','価格'],['promo','販促'],['people','人と接客'],['cust','お客様'],['outside','外観'],['pre','行く前']];
+var NAV=[['top','基本'],['youten','要点'],['facade','ファサード'],['pc','プロパー／クリアランス'],['brand','ブランド'],['flow','売場の流れ'],['price','価格'],['promo','販促'],['people','人と接客'],['cust','お客様'],['outside','外観'],['pre','行く前'],['other','その他']];
 function navTarget(id){return id==='top'?document.getElementById('top'):id==='youten'?document.getElementById('youten'):document.querySelector('#secs section[data-id="'+id+'"]');}
 function buildNav(){
   var nav=document.getElementById('nav');
@@ -551,7 +559,11 @@ function stampWhen(){
   var f=document.querySelector('#doc .f[data-k="when"]'); if(!f||f.textContent.trim()) return;
   var d=new Date();f.textContent=d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)+'（'+'日月火水木金土'[d.getDay()]+'）'+d.getHours()+':'+('0'+d.getMinutes()).slice(-2);
 }
-function refresh(){labelCells();buildNav();}
+function addMissing(){
+  var box=document.getElementById('secs'); if(!box) return;
+  SECS.forEach(function(s){if(!box.querySelector('section[data-id="'+s.id+'"]'))box.insertAdjacentHTML('beforeend',secHtml(s,box.children.length));});
+}
+function refresh(){addMissing();labelCells();buildNav();}
 refresh();
 
 /* ───── 報告をこの端末の中に何本でも残す（IndexedDB。外には送らない） ───── */
