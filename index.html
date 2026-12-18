@@ -147,6 +147,19 @@ body.pdf .scroll{overflow:visible}
 .ov .box button,.ov .box a{display:block;width:100%;font:inherit;font-size:16px;font-weight:700;padding:12px;margin:8px 0 0;border-radius:3px;cursor:pointer;text-decoration:none;box-sizing:border-box}
 .ov .p1{background:var(--blue);color:#fff;border:1px solid var(--blue)}
 .ov .p2{background:#fff;color:var(--blue);border:1px solid var(--blue)}
+.ov .box.wide{max-width:520px;max-height:90vh;overflow:auto;text-align:left}
+.ov .lt{font-weight:700;color:var(--navy)}
+.ov .lt2{color:var(--ink2);margin-top:14px}
+.ov .rl{list-style:none;margin:14px 0 0;padding:0;border-top:1px solid var(--line)}
+.ov .rl li{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.ov .rl .nm{flex:1;min-width:0;font-size:14px;line-height:1.5}
+.ov .rl .nm b{color:var(--navy)}
+.ov .rl .nm small{display:block;color:var(--ink2);font-size:13px;overflow-wrap:anywhere}
+.ov .rl .me{font-size:12px;color:var(--blue);margin-left:4px}
+.ov .rl .bt{display:flex;flex-direction:column;gap:6px;flex:none}
+.ov .rl .bt button{width:auto;margin:0;padding:6px 14px;font-size:14px;background:#fff;color:var(--blue);border:1px solid var(--blue)}
+.ov .rl .bt .dl{color:var(--ink2);border-color:var(--line)}
+.ov .rl .bt .dl.sure{color:#fff;background:var(--navy);border-color:var(--navy)}
 
 /* 印刷：A4。画面だけのものと空の節を出さない */
 @page{size:A4;margin:12mm}
@@ -175,8 +188,7 @@ body.pdf .scroll{overflow:visible}
   <span class="t">店舗視察報告</span>
   <span class="st" id="st">書いた中身はこの端末の中にだけ残ります</span>
   <button id="bPdf" class="main">PDF にする</button>
-  <button id="bNew">新しく始める</button>
-  <button id="bSave">書きかけをファイルに保存</button>
+  <button id="bList">一覧・ファイル</button>
 </div>
 
 <div class="wrap" id="doc">
@@ -233,6 +245,7 @@ body.pdf .scroll{overflow:visible}
 
 <input type="file" id="file" accept="image/*" multiple hidden>
 <input type="file" id="camfile" accept="image/*" capture="environment" hidden>
+<input type="file" id="editfile" accept=".html,.htm,text/html" hidden>
 
 <script>
 (function(){
@@ -441,44 +454,127 @@ function unmark(){
 window.addEventListener('beforeprint',markEmpty);
 window.addEventListener('afterprint',unmark);
 
-/* 保存：今の中身（写真を含む）を1つの HTML にして書き出す */
 var isDirty=false;
 function dirty(){isDirty=true;if(window.__autosave)window.__autosave();}
 function note(m){var st=document.getElementById('st');st.textContent=m;}
-document.getElementById('bSave').onclick=function(){
-  document.querySelectorAll('select').forEach(function(s){Array.prototype.forEach.call(s.options,function(o,i){if(i===s.selectedIndex)o.setAttribute('selected','');else o.removeAttribute('selected');});});
-  unmark();
-  document.querySelectorAll('.ov').forEach(function(x){x.remove();});
-  var html='<!DOCTYPE html>\n'+document.documentElement.outerHTML;
-  var metaF=document.querySelectorAll('.meta .f');
-  var shop=(metaF[0].textContent.trim()||'店名なし').replace(/[\\\/:*?"<>|\s]+/g,'');
-  var d=new Date(),ds=d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);
-  var a=document.createElement('a');
-  a.href=URL.createObjectURL(new Blob([html],{type:'text/html'}));
-  a.download='店舗視察報告_書きかけ_'+shop+'_'+ds+'.html';
-  document.body.appendChild(a);a.click();a.remove();
-  isDirty=false; note('保存しました：'+a.download+'（ダウンロードのフォルダ）');
-};
+function esc(t){return String(t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function ov(html){var o=document.createElement('div');o.className='ov';o.innerHTML='<div class="box">'+html+'</div>';document.body.appendChild(o);return o;}
+function closeOv(){document.querySelectorAll('.ov').forEach(function(x){x.remove();});}
+var DOC=document.getElementById('doc');
 
-/* ───── 書きかけを端末の中に自動で残す（iPhone はカメラのあとに読み直すことがあるため） ───── */
-var ready=false, timer=null;
+/* ───── 報告をこの端末の中に何本でも残す（IndexedDB。外には送らない） ───── */
+var ready=false, timer=null, curId=null;
+var BLANK=DOC.dataset.saved?null:DOC.innerHTML; /* 新しく書くときの白紙 */
+function newId(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
 function idb(){return new Promise(function(ok){try{var r=indexedDB.open('store-visit-report',1);r.onupgradeneeded=function(){r.result.createObjectStore('d');};r.onsuccess=function(){ok(r.result);};r.onerror=function(){ok(null);};}catch(e){ok(null);}});}
 function dbDo(mode,fn){return idb().then(function(db){if(!db)return null;return new Promise(function(ok){try{var t=db.transaction('d',mode),q=fn(t.objectStore('d'));t.oncomplete=function(){ok(q&&q.result);};t.onerror=function(){ok(null);};}catch(e){ok(null);}});});}
 function syncSel(){document.querySelectorAll('#doc select').forEach(function(s){Array.prototype.forEach.call(s.options,function(o,i){if(i===s.selectedIndex)o.setAttribute('selected','');else o.removeAttribute('selected');});});}
-function saveDraft(){syncSel();var d=new Date();return dbDo('readwrite',function(st){return st.put({html:document.getElementById('doc').innerHTML,at:d.getMonth()+1+'/'+d.getDate()+' '+d.getHours()+':'+('0'+d.getMinutes()).slice(-2)},'draft');});}
-window.__autosave=function(){if(!ready)return;clearTimeout(timer);timer=setTimeout(function(){saveDraft().then(function(){note('書きかけを残しました（この端末の中）');});},800);};
-function ov(html){var o=document.createElement('div');o.className='ov';o.innerHTML='<div class="box">'+html+'</div>';document.body.appendChild(o);return o;}
-dbDo('readonly',function(st){return st.get('draft');}).then(function(d){
-  if(!d||!d.html){ready=true;return;}
-  var o=ov('<p>書きかけがあります（'+d.at+' に残したもの）</p><button class="p1">続きから書く</button><button class="p2">新しく始める</button>');
-  o.querySelector('.p1').onclick=function(){document.getElementById('doc').innerHTML=d.html;restoreList();o.remove();ready=true;note('続きから開きました');};
-  o.querySelector('.p2').onclick=function(){dbDo('readwrite',function(st){return st.delete('draft');});o.remove();ready=true;};
+function shopOf(){return document.querySelector('#doc .meta .f').textContent.trim();}
+function titleOf(){return document.querySelector('#doc h1 .f').textContent.trim();}
+function hasAny(){return hasText(DOC)||!!DOC.querySelector('.ph');}
+function saveCur(){
+  if(!ready||!curId||!hasAny()) return Promise.resolve(null);
+  syncSel();
+  return dbDo('readwrite',function(st){return st.put({id:curId,html:DOC.innerHTML,at:Date.now(),shop:shopOf(),title:titleOf()},'r:'+curId);});
+}
+window.__autosave=function(){if(!ready)return;clearTimeout(timer);timer=setTimeout(function(){saveCur().then(function(r){if(r!==null)note('この端末の中に残しました');});},800);};
+function allReports(){return dbDo('readonly',function(st){return st.getAll();}).then(function(v){return (v||[]).filter(function(x){return x&&x.id&&x.html;}).sort(function(a,b){return b.at-a.at;});});}
+function when(t){var d=new Date(t);return (d.getMonth()+1)+'/'+d.getDate()+' '+d.getHours()+':'+('0'+d.getMinutes()).slice(-2);}
+function openReport(r){DOC.innerHTML=r.html;curId=r.id;unmark();restoreList();ready=true;closeOv();window.scrollTo(0,0);note('開きました：'+(r.shop||'店名なし'));}
+function newReport(){
+  if(!BLANK){location.href='https://ruasan.github.io/store-visit-report/';return;}
+  DOC.innerHTML=BLANK;curId=newId();restoreList();ready=true;closeOv();window.scrollTo(0,0);note('新しい報告を始めました');
+}
+function showList(){
+  clearTimeout(timer);
+  saveCur().then(allReports).then(function(list){
+    closeOv();
+    var rows=list.map(function(r){
+      var me=r.id===curId?'<span class="me">（今開いている）</span>':'';
+      return '<li data-id="'+esc(r.id)+'"><div class="nm"><b>'+esc(r.shop||'店名なし')+'</b>'+me+'<small>'+esc(r.title||'')+'</small><small>'+when(r.at)+' に残したもの</small></div>'+
+        '<div class="bt"><button class="op">開く</button><button class="dl">消す</button></div></li>';
+    }).join('');
+    var o=ov('<p class="lt">報告の一覧（この端末の中）</p><button class="p1 nw">新しく書く</button><button class="p2 im">編集用のファイルから開く</button>'+
+      (curId&&hasAny()?'<button class="p2 ex">今の報告の編集用のファイルを保存する</button>':'')+
+      (rows?'<ul class="rl">'+rows+'</ul>':'<p class="lt2">まだ報告はありません</p>')+
+      (curId?'<button class="p2 cl">閉じる</button>':''));
+    o.querySelector('.box').classList.add('wide');
+    o.querySelector('.nw').onclick=function(){saveCur().then(newReport);};
+    o.querySelector('.im').onclick=function(){document.getElementById('editfile').click();};
+    if(o.querySelector('.ex')) o.querySelector('.ex').onclick=function(){closeOv();exportEdit();};
+    if(o.querySelector('.cl')) o.querySelector('.cl').onclick=closeOv;
+    o.querySelectorAll('.rl li').forEach(function(li){
+      var r=list.filter(function(x){return x.id===li.dataset.id;})[0];
+      li.querySelector('.op').onclick=function(){saveCur().then(function(){openReport(r);});};
+      li.querySelector('.dl').onclick=function(e){
+        var b=e.target;
+        if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent='本当に消す';return;}
+        dbDo('readwrite',function(st){return st.delete('r:'+r.id);}).then(function(){
+          if(r.id===curId){curId=null;ready=false;newReport();}
+          showList();
+        });
+      };
+    });
+  });
+}
+document.getElementById('bList').onclick=showList;
+
+/* ───── 編集用のファイル：写真と文字を入れた HTML 1つ。あとで「編集用のファイルから開く」で続きを直せる ───── */
+function editHtml(){
+  syncSel();unmark();
+  var keep=document.querySelectorAll('.ov');keep.forEach(function(x){x.remove();});
+  DOC.dataset.saved='1';DOC.dataset.rid=curId||newId();
+  var html='<!DOCTYPE html>\n'+document.documentElement.outerHTML;
+  delete DOC.dataset.saved;delete DOC.dataset.rid;
+  return html;
+}
+function fileStamp(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
+function exportEdit(){
+  saveCur();
+  var name='店舗視察報告_'+((shopOf()||'店名なし').replace(/[\\\/:*?"<>|\s]+/g,''))+'_'+fileStamp()+'_編集用.html';
+  var blob=new Blob([editHtml()],{type:'text/html'}), url=URL.createObjectURL(blob), file=null;
+  try{file=new File([blob],name,{type:'text/html'});}catch(e){}
+  var canShare=!!(file&&navigator.canShare&&navigator.canShare({files:[file]}));
+  var o=ov('<p>編集用のファイルを作りました。PDF と一緒に「ファイル」に保存しておくと、あとで「一覧」→「編集用のファイルから開く」で続きを直せます。</p>'+
+    (canShare?'<button class="p1 sh">保存・共有する</button>':'')+'<a class="'+(canShare?'p2':'p1')+'" href="'+url+'" download="'+esc(name)+'">ファイルを保存する</a><button class="p2 cl">閉じる</button>');
+  if(canShare)o.querySelector('.sh').onclick=function(){navigator.share({files:[file],title:name}).catch(function(){});};
+  o.querySelector('.cl').onclick=closeOv;
+}
+document.getElementById('editfile').addEventListener('change',function(){
+  var f=this.files[0]; this.value=''; if(!f) return;
+  var rd=new FileReader();
+  rd.onload=function(){
+    var d=new DOMParser().parseFromString(String(rd.result),'text/html'), doc=d.getElementById('doc');
+    if(!doc||!doc.querySelector('#secs section')){closeOv();var o=ov('<p>このファイルは店舗視察報告の編集用のファイルではないようです。</p><button class="p2 cl">閉じる</button>');o.querySelector('.cl').onclick=closeOv;return;}
+    /* 読み込む中身から、動きを持つものを取り除く */
+    doc.querySelectorAll('script,iframe,object,embed,link,style,.ov').forEach(function(x){x.remove();});
+    doc.querySelectorAll('*').forEach(function(el){Array.prototype.slice.call(el.attributes).forEach(function(a){if(/^on/i.test(a.name)||(/^(src|href)$/i.test(a.name)&&/^\s*javascript:/i.test(a.value)))el.removeAttribute(a.name);});});
+    var rid=doc.dataset.rid||newId();
+    saveCur().then(allReports).then(function(list){
+      var dup=list.some(function(x){return x.id===rid;});
+      if(dup) rid=newId();
+      openReport({id:rid,html:doc.innerHTML,shop:'',at:Date.now()});
+      saveCur();
+      note(dup?'同じ報告が一覧にあったので、別の報告として開きました':'編集用のファイルから開きました');
+    });
+  };
+  rd.readAsText(f);
 });
-document.getElementById('bNew').onclick=function(){
-  var o=ov('<p>書いた中身と写真を消して、新しく始めますか？</p><button class="p1">消して新しく始める</button><button class="p2">やめる</button>');
-  o.querySelector('.p1').onclick=function(){ready=false;dbDo('readwrite',function(st){return st.delete('draft');}).then(function(){location.reload();});};
-  o.querySelector('.p2').onclick=function(){o.remove();};
-};
+
+/* ───── 開いたとき ───── */
+if(DOC.dataset.saved){ /* パソコンで編集用のファイルを直接開いたとき */
+  curId=DOC.dataset.rid||newId(); delete DOC.dataset.saved; delete DOC.dataset.rid; ready=true;
+}else{
+  /* 前の作りで残した書きかけ（1本）を一覧に移す */
+  dbDo('readonly',function(st){return st.get('draft');}).then(function(d){
+    if(!d||!d.html) return null;
+    var id=newId();
+    var x=new DOMParser().parseFromString('<div>'+d.html+'</div>','text/html'), f=x.querySelector('.meta .f'), h=x.querySelector('h1 .f');
+    return dbDo('readwrite',function(st){st.delete('draft');return st.put({id:id,html:d.html,at:Date.now(),shop:f?f.textContent.trim():'',title:h?h.textContent.trim():''},'r:'+id);});
+  }).then(allReports).then(function(list){
+    if(list.length) showList(); else {curId=newId();ready=true;}
+  });
+}
 
 /* ───── PDF にする：A4 に割り付け、スマホでは共有の画面（ファイルに保存・LINE・メール）を開く ───── */
 var LIBS=['https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js','https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'];
@@ -532,7 +628,8 @@ async function makePdf(){
   var name=fileName('.pdf'), blob=pdf.output('blob'), url=URL.createObjectURL(blob);
   var file=null;try{file=new File([blob],name,{type:'application/pdf'});}catch(e){}
   var canShare=!!(file&&navigator.canShare&&navigator.canShare({files:[file]}));
-  var o=ov('<p>PDF ができました（'+pdf.getNumberOfPages()+'ページ）</p>'+(canShare?'<button class="p1 sh">保存・共有する</button>':'')+'<a class="'+(canShare?'p2':'p1')+'" href="'+url+'" download="'+name+'">PDF を保存する</a><button class="p2 cl">閉じる</button>');
+  var o=ov('<p>PDF ができました（'+pdf.getNumberOfPages()+'ページ）</p>'+(canShare?'<button class="p1 sh">保存・共有する</button>':'')+'<a class="'+(canShare?'p2':'p1')+'" href="'+url+'" download="'+name+'">PDF を保存する</a><button class="p2 ed">編集用のファイルも保存する</button><button class="p2 cl">閉じる</button>');
+  o.querySelector('.ed').onclick=function(){closeOv();exportEdit();};
   if(canShare)o.querySelector('.sh').onclick=function(){navigator.share({files:[file],title:name}).catch(function(){});};
   o.querySelector('.cl').onclick=function(){o.remove();};
 }
