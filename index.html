@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>店舗視察報告</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap">
+<style>
+/* 青の濃淡と無彩色だけ、Noto Sans */
+:root{
+  --navy:#002F6C; --blue:#004098; --blue2:#3D6BB3; --blue3:#9DB8DC; --face:#EAF0F8;
+  --ink:#1A1A1A; --ink2:#5A6472; --mute:#5A6472; --line:#D9DEE8; --gray:#F2F4F7;
+  --bg:#F2F4F7; --paper:#FFFFFF; --blue-soft:#EAF0F8; --blue-ink:#002F6C;
+  --sans:'Noto Sans JP','Noto Sans CJK JP','Noto Sans',sans-serif;
+  --mono:var(--sans);
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.75;margin:0}
+.wrap{max-width:880px;margin:24px auto 0;padding:36px 48px 96px;background:var(--paper)}
+
+/* 表紙の帯 */
+.head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding-bottom:14px;border-bottom:2px solid var(--blue);margin-bottom:16px}
+.head .kicker{font-size:13px;font-weight:700;color:var(--blue);letter-spacing:.08em}
+.head .sub{font-size:13px;color:var(--ink2)}
+
+/* 操作の帯（印刷しない） */
+.bar{position:sticky;top:0;z-index:5;background:var(--navy);color:#fff;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 28px;font-size:13px}
+.bar .t{font-weight:700;margin-right:auto}
+.bar button{font:inherit;font-size:13px;border:1px solid #fff;background:transparent;color:#fff;padding:4px 12px;border-radius:3px;cursor:pointer}
+.bar button.main{background:#fff;color:var(--ink);font-weight:700}
+.bar button:hover{opacity:.85}
+.bar .st{font-size:12px;opacity:.8}
+
+h1{font-size:27px;line-height:1.4;margin:4px 0 16px;color:var(--navy)}
+h2{font-size:20px;color:var(--navy);margin:44px 0 12px;padding:0 0 8px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px}
+h2 .n{flex:none;display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;background:var(--blue);color:#fff;font-size:15px;font-weight:700;border-radius:2px}
+h2 .del{margin-left:auto;font-size:12px;font-weight:400;color:var(--mute);background:none;border:1px solid var(--line);border-radius:3px;padding:0 8px;cursor:pointer;font-family:var(--sans)}
+h3{font-size:15px;margin:20px 0 6px;color:var(--navy)}
+
+/* 書く欄 */
+.f{min-height:1.8em;padding:6px 10px;background:var(--paper);border:1px solid var(--line);border-radius:3px;outline:none;white-space:pre-wrap;word-break:break-word}
+.f:focus{border-color:var(--blue);box-shadow:0 0 0 2px var(--blue-soft)}
+.f:empty::before{content:attr(data-ph);color:var(--mute);font-size:13px}
+.f.big{min-height:4.2em}
+h1 .f{display:block;font-size:22px}
+h1 .f:empty::before{font-size:15px;font-weight:400}
+
+/* 見出しの情報 */
+.meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px;margin:0 0 8px}
+.meta label{display:block;font-size:12px;color:var(--mute);margin-bottom:2px}
+.meta .wide{grid-column:1/-1}
+select{font:inherit;font-size:14px;padding:4px 8px;border:1px solid var(--line);border-radius:3px;background:var(--paper);color:var(--ink)}
+
+/* 見るところ・撮るもの（画面だけ） */
+.hint{background:var(--gray);color:var(--ink2);font-size:13px;padding:10px 14px;margin:8px 0 12px;border-radius:3px}
+.hint b{display:block;font-size:13px;color:var(--blue);margin-bottom:2px}
+.hint ul{margin:0;padding-left:18px}
+.hint .two{display:grid;grid-template-columns:1fr 1fr;gap:4px 18px}
+
+/* 事実・差・見立ての3欄 */
+.trio{display:grid;grid-template-columns:1fr;gap:8px;margin-top:10px}
+.trio .row{display:grid;grid-template-columns:7.5em 1fr;gap:10px;align-items:start}
+.trio .lab{font-size:13px;font-weight:700;padding-top:7px}
+.trio .lab small{display:block;font-weight:400;color:var(--mute);font-size:11px;line-height:1.4}
+.lab.fact{color:var(--ink)}
+.lab.diff{color:var(--blue2)}
+.lab.view{color:var(--navy)}
+.trio .row .lab{border-left:3px solid var(--blue3);padding-left:8px}
+.trio .row .lab.diff{border-color:var(--blue2)}
+.trio .row .lab.view{border-color:var(--navy)}
+
+/* 写真 */
+.photos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:8px 0}
+.ph{margin:0;background:var(--paper);border:1px solid var(--line);border-radius:3px;overflow:hidden;position:relative}
+.ph img{display:block;width:100%;height:240px;object-fit:contain;background:var(--gray)}
+.ph .cap{border:0;border-top:1px solid var(--line);border-radius:0;font-size:13px;min-height:1.6em}
+.ph .x{position:absolute;top:6px;right:6px;background:rgba(0,47,108,.8);color:#fff;border:0;border-radius:3px;font-size:12px;padding:2px 8px;cursor:pointer}
+.drop{border:1px dashed var(--blue3);border-radius:3px;padding:14px;text-align:center;color:var(--ink2);font-size:13px;cursor:pointer;background:var(--paper)}
+.drop.on{border-color:var(--blue);background:var(--blue-soft)}
+.drop{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 12px;cursor:default}
+.drop button{font:inherit;font-size:14px;font-weight:700;border-radius:3px;padding:8px 18px;cursor:pointer}
+.drop .cam{background:var(--blue);color:#fff;border:1px solid var(--blue)}
+.drop .pick{background:var(--paper);color:var(--blue);border:1px solid var(--blue)}
+.drop .dh{font-size:13px;color:var(--ink2)}
+/* カメラの画面（パソコン用。保存・印刷には残らない） */
+.camov{position:fixed;inset:0;z-index:50;background:rgba(0,47,108,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px}
+.camov video{max-width:100%;max-height:70vh;background:#000;border-radius:3px}
+.camov .btns{display:flex;gap:10px;align-items:center;color:#fff;font-size:14px}
+.camov button{font:inherit;font-size:15px;font-weight:700;border-radius:3px;padding:10px 24px;cursor:pointer;border:1px solid #fff}
+.camov .shot{background:#fff;color:var(--navy)}
+.camov .close{background:transparent;color:#fff}
+
+/* 表 */
+table{border-collapse:collapse;width:100%;font-size:14px;margin:8px 0 6px}
+th{text-align:left;font-size:13px;color:var(--blue);font-weight:700;background:var(--face);border-bottom:2px solid var(--blue);padding:6px 8px}
+td{padding:4px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+td .f{border-color:transparent;background:transparent;padding:4px 6px}
+td .f:focus{border-color:var(--blue);background:var(--paper)}
+.scroll{overflow-x:auto}
+.addrow{font:inherit;font-size:12px;border:1px solid var(--line);background:var(--paper);border-radius:3px;padding:2px 10px;cursor:pointer;color:var(--ink2)}
+.rmrow{font-size:12px;border:0;background:none;color:var(--mute);cursor:pointer}
+
+/* 要点の箱 */
+.key{background:var(--paper);border:2px solid var(--blue);padding:14px 18px;margin:10px 0}
+.key h3{margin-top:0;color:var(--blue-ink)}
+.formula{font-size:13px;background:var(--face);color:var(--navy);font-weight:700;padding:8px 12px;border-radius:3px;margin:8px 0}
+.arrow{width:6.5em}
+
+.note{font-size:13px;color:var(--mute);margin:6px 0}
+.addsec{margin-top:24px;font-size:13px;color:var(--ink2)}
+.addsec button{font:inherit;font-size:12px;margin:4px 4px 0 0;border:1px solid var(--line);background:var(--paper);border-radius:3px;padding:2px 10px;cursor:pointer}
+
+@media (max-width:600px){
+  .wrap{margin:0;padding:20px 16px 80px}
+  .head{flex-direction:column-reverse}
+  .bar{padding:8px 14px}
+  .meta{grid-template-columns:1fr}
+  .photos{grid-template-columns:1fr}
+  .hint .two{grid-template-columns:1fr}
+  .trio .row{grid-template-columns:1fr;gap:2px}
+  .trio .lab{padding-top:0}
+}
+
+
+/* PDF を作る間だけ（body.pdf）。スマホの幅でも A4 の組み方にする */
+body.pdf{background:#fff;font-size:15px;line-height:1.6;width:780px}
+body.pdf .wrap{width:760px;max-width:none;margin:0;padding:0}
+body.pdf .bar,body.pdf .camov,body.pdf .hint,body.pdf .del,body.pdf .drop,body.pdf .x,body.pdf .addrow,body.pdf .rmrow,body.pdf .addsec,body.pdf .screen{display:none !important}
+body.pdf .f{border:0;padding:0 0 2px;min-height:0;background:transparent;box-shadow:none}
+body.pdf .f:empty::before{content:""}
+body.pdf td .f{padding:0}
+body.pdf h2{margin:6px 0 8px}
+body.pdf .head{flex-direction:row}
+body.pdf .meta{grid-template-columns:repeat(2,minmax(0,1fr))}
+body.pdf .photos{grid-template-columns:repeat(2,minmax(0,1fr))}
+body.pdf .ph img{height:auto;max-height:250px;width:auto;max-width:100%;margin:0 auto;background:transparent}
+body.pdf .trio .row{grid-template-columns:7.5em 1fr;gap:10px}
+body.pdf .trio .lab{padding-top:0}
+body.pdf .empty{display:none !important}
+body.pdf select{border:0;padding:0;appearance:none;-webkit-appearance:none;background:transparent}
+body.pdf .scroll{overflow:visible}
+/* 案内の画面 */
+.ov{position:fixed;inset:0;z-index:60;background:rgba(0,47,108,.88);display:flex;align-items:center;justify-content:center;padding:20px}
+.ov .box{background:#fff;border-radius:4px;padding:22px 24px;max-width:420px;width:100%;text-align:center}
+.ov .box p{margin:0 0 14px;font-size:15px}
+.ov .box button,.ov .box a{display:block;width:100%;font:inherit;font-size:16px;font-weight:700;padding:12px;margin:8px 0 0;border-radius:3px;cursor:pointer;text-decoration:none;box-sizing:border-box}
+.ov .p1{background:var(--blue);color:#fff;border:1px solid var(--blue)}
+.ov .p2{background:#fff;color:var(--blue);border:1px solid var(--blue)}
+
+/* 印刷：A4。画面だけのものと空の節を出さない */
+@page{size:A4;margin:12mm}
+@media print{
+  body{background:#fff;font-size:11pt;line-height:1.55;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .wrap{max-width:none;padding:0;margin:0}
+  .bar,.camov,.hint,.del,.drop,.x,.addrow,.rmrow,.addsec,.screen{display:none !important}
+  .f{border:0;padding:0 0 2px;min-height:0;background:transparent}
+  .f:empty::before{content:""}
+  .f.big{min-height:0}
+  td .f{padding:0}
+  h2{margin:22px 0 8px;padding-top:8px;break-after:avoid}
+  section{break-inside:auto}
+  .ph{break-inside:avoid}
+  .ph img{height:62mm}
+  .ph{border-color:var(--line)}
+  .empty{display:none !important}
+  #youten{break-after:page}
+  select{border:0;padding:0;appearance:none;-webkit-appearance:none;background:transparent}
+}
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <span class="t">店舗視察報告</span>
+  <span class="st" id="st">書いた中身はこの端末の中にだけ残ります</span>
+  <button id="bPdf" class="main">PDF にする</button>
+  <button id="bNew">新しく始める</button>
+  <button id="bSave">書きかけをファイルに保存</button>
+</div>
+
+<div class="wrap" id="doc">
+
+<div class="head"><div><div class="kicker">店舗視察報告</div><div class="sub">記入して PDF にする用紙</div></div></div>
+<h1><span class="f" data-k="title" contenteditable="true" data-ph="題：何が分かったかを1文で（例：○○店はファサードを素で張り、値引きは奥の1か所にまとめている）"></span></h1>
+
+<div class="meta">
+  <div><label>見た店（社名・店名）</label><div class="f" contenteditable="true" data-ph="例：○○スポーツ ○○店"></div></div>
+  <div><label>種別</label><select data-k="kind"><option>競合店</option><option>自社店</option><option>異業種（ベンチマーク）</option></select></div>
+  <div><label>日時（曜日・時間帯）</label><div class="f" contenteditable="true" data-ph="例：2026-12-20（日）14:00〜15:00"></div></div>
+  <div><label>天気・気温</label><div class="f" contenteditable="true" data-ph="例：晴れ 最高9℃"></div></div>
+  <div><label>見た人（部署・役職）</label><div class="f" contenteditable="true" data-ph="実名は書かない。例：部署・役職"></div></div>
+  <div><label>比べる自社の店・週</label><div class="f" contenteditable="true" data-ph="例：自社 ○○店 同じ週"></div></div>
+  <div class="wide"><label>目的：何を確かめに行ったか（ここに戻って締める）</label><div class="f" contenteditable="true" data-ph="例：年末の初売り前に、競合がプロパーとクリアランスをどう分けて見せているか"></div></div>
+</div>
+
+<!-- ───── 要点（1枚目） ───── -->
+<section id="youten">
+<h2><span class="n">0</span>要点</h2>
+<div class="hint screen"><b>1枚目だけ読めば分かるように</b>最後に書く。結論は3つまで。各節の「見立て」から、自社の数字が動くものだけを上げる。</div>
+
+<div class="key">
+  <h3>結論（3つまで）</h3>
+  <div class="f big" contenteditable="true" data-ph="1. 見たこと＋だから自社は何をするか&#10;2.&#10;3."></div>
+</div>
+
+<h3>要点の写真（2枚まで）</h3>
+<div class="photos" data-max="2"></div>
+<div class="drop"><button class="cam">カメラで撮る</button><button class="pick">写真を選ぶ</button><span class="dh">ドラッグ・Ctrl+V でも入ります</span></div>
+
+<h3>自社で変えること</h3>
+<div class="scroll"><table class="tbl" data-tpl="act">
+<thead><tr><th>何を変えるか</th><th>どの部署</th><th>いつまでに</th><th>効いたかを確かめる数字</th><th class="screen"></th></tr></thead>
+<tbody></tbody>
+</table></div>
+<button class="addrow" data-add="act">＋ 行を足す</button>
+
+<h3>利益に戻す：自社がこれをやったら、何がどう動くか</h3>
+<div class="formula">売上が増えるかではなく、粗利が残るかで見る：粗利率・在庫・販促費・人の手間がどう動くか</div>
+<div class="scroll"><table class="tbl" data-tpl="pl">
+<thead><tr><th>動く数字</th><th>向き</th><th>なぜ（見たことから）</th><th>確かめる数字</th></tr></thead>
+<tbody></tbody>
+</table></div>
+<p class="note screen">向きは「読めない」を選んでよい。根拠のない ↑ を置くほうが害が大きい。</p>
+</section>
+
+<!-- ───── 観点の節 ───── -->
+<div id="secs"></div>
+
+<div class="addsec screen">消した節を戻す：<span id="restore"></span></div>
+
+</div>
+
+<input type="file" id="file" accept="image/*" multiple hidden>
+<input type="file" id="camfile" accept="image/*" capture="environment" hidden>
+
+<script>
+(function(){
+/* 節の定義。保存したファイルを開き直したときは作り直さない */
+var SECS=[
+ {id:'facade',name:'ファサード（入口の正面）',
+  look:['何の品種が主役か（中分類まで）','値引きなし（素）か、値引きか。POP の％表示','量：ラック・棚が何本か（目測）','月のテーマ・チラシの表紙と合っているか','気温で動く一般のお客様向けか、目的買い（競技・部活など）の品種か'],
+  shoot:['店の正面を引きで1枚','入口に立って最初に見える景色','主役の品番と値札を寄りで','POP・のぼりを寄りで']},
+ {id:'pc',name:'プロパーとクリアランスの押し方',
+  look:['値引きの売場はどこか（入口・通路の端・奥・各売場の中）','値引きの表示（○％OFF・二重価格・赤札・ワゴン）','今シーズンの品にも値引きが付いているか','売れ筋を値引きせずに前に出しているか','値引き品と素の品を混ぜているか、分けているか'],
+  shoot:['クリアランス売場を引きで','値引きの表示を寄りで（％が読めるように）','素で売っている売れ筋の棚','混ぜて置いている棚があればそこ'],
+  grid:[['値引きの売場の場所',''],['売場の中の値引きの割合（目測）','例：全体の2割、ウェアは5割'],['値引きの表示のしかた',''],['今シーズンの品の値引き','例：あり（ダウン30％OFF）'],['素で前に出している品種','']]},
+ {id:'brand',name:'ブランドの演出とメーカーとの協力',
+  look:['どのブランドが、どこに、どれだけの面積で置かれているか（ブランドの区画・壁面）','演出の作り：メーカーの什器・グラフィック・マネキン・映像か、店が作ったものか','新作・限定品・先行発売・別注（この店だけの品）があるか','色・サイズの揃い方（そのブランドの品揃えの深さ）','値引きしているブランド／していないブランド（ブランドの値打ちを守っているか）','メーカーの人がいるか（派遣の販売員・試し履き会・計測会）','自社では扱いが無い、または少ないブランド','メーカーがお金・人を出しているかは、見て分かる範囲（メーカーのロゴ入りの什器、メーカーの制服）だけ書く。分からないことは推測しない'],
+  shoot:['ブランドの区画を引きで（面積が分かるように）','メーカーの什器・グラフィック・マネキン','新作・限定・別注の表示','ブランドの品の値引きの表示'],
+  table:{tpl:'brand',heads:['ブランド','場所と面積（目測）','演出（メーカーの什器か店か）','新作・限定・別注','値引き','メーカーの人'],rows:3}},
+ {id:'flow',name:'売場の流れとコーナー（目的買い）',
+  look:['入口から奥への部門の並び','量を張っている売場（異常値売場）はどこで何か','目的買いの売場（部活・登山・ゴルフ）の場所と広さ','欠品・棚の空き','通路の広さ・見通し'],
+  shoot:['入口から奥を見通す1枚','量を張っている売場','欠品・棚の空きがあればそこ']},
+ {id:'price',name:'価格：同じ品番を比べる',
+  look:['自社でも扱う品番を3〜5点選ぶ（メーカー名・品名・品番）','売価と、素か値引きか','まとめ買い・セットの割引'],
+  shoot:['値札を寄りで（品番と売価が読めるように）'],
+  table:{tpl:'price',heads:['メーカー・品名・品番','この店の売価','素／値引き','自社の売価','差'],rows:3}},
+ {id:'promo',name:'販促（チラシ・POP・会員・アプリ）',
+  look:['今週のチラシの表紙と、売場で同じ品が出ているか','会員・アプリのクーポンの案内','チラシ・POP がブランドを打ち出しているか、価格を打ち出しているか','イベント・体験会'],
+  shoot:['店内の販促物','会員・アプリの案内']},
+ {id:'people',name:'人と接客',
+  look:['売場にいた人の数（どの売場に何人）','声をかけられたか・専門の話ができたか','レジの待ち（人数・分）','品出し・売場づくりをしていた時間帯か'],
+  shoot:['（人は撮らない。メモで残す）']},
+ {id:'cust',name:'お客様',
+  look:['客層（年代・家族連れ・1人）','混み具合（駐車場・店内）','お客様が手に取っていた売場','何も買わずに出ていく人の多さ'],
+  shoot:['お客様の顔が写る写真は使わない。売場の混み具合は遠景で']},
+ {id:'outside',name:'外観と立地',
+  look:['看板の見え方・入口の入りやすさ','駐車場の広さと埋まり方','周りの店（同じ商業施設の店）'],
+  shoot:['道路から見た看板','駐車場']},
+ {id:'pre',name:'店に行く前に見たもの（チラシ・Web・口コミ）',
+  look:['今週のチラシ・Web の企画','SNS・アプリの告知','地図アプリの口コミで多い不満と良い点'],
+  shoot:['チラシ・画面の画像（画面の写しでよい）']}
+];
+
+var secs=document.getElementById('secs');
+var built=secs.children.length>0;
+
+function ed(ph,big){return '<div class="f'+(big?' big':'')+'" contenteditable="true" data-ph="'+ph+'"></div>';}
+
+if(!built){
+  SECS.forEach(function(s,i){
+    var h='<section class="sec" data-id="'+s.id+'" data-name="'+s.name+'">';
+    h+='<h2><span class="n">'+(i+1)+'</span>'+s.name+'<button class="del screen" title="この節を使わない">使わない</button></h2>';
+    h+='<div class="hint screen"><div class="two"><div><b>見るところ</b><ul>'+s.look.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul></div>';
+    h+='<div><b>撮るもの</b><ul>'+s.shoot.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul></div></div></div>';
+    if(s.grid){
+      h+='<div class="scroll"><table><tbody>'+s.grid.map(function(g){return '<tr><td style="width:14em">'+g[0]+'</td><td>'+ed(g[1]||'')+'</td></tr>';}).join('')+'</tbody></table></div>';
+    }
+    if(s.table){
+      h+='<div class="scroll"><table class="tbl" data-tpl="'+s.table.tpl+'" data-cols="'+s.table.heads.length+'"><thead><tr>'+s.table.heads.map(function(x){return '<th>'+x+'</th>';}).join('')+'<th class="screen"></th></tr></thead><tbody></tbody></table></div>';
+      h+='<button class="addrow" data-add="'+s.table.tpl+'">＋ 行を足す</button>';
+    }
+    h+='<div class="photos"></div><div class="drop"><button class="cam">カメラで撮る</button><button class="pick">写真を選ぶ</button><span class="dh">ドラッグ・Ctrl+V でも入ります</span></div>';
+    h+='<div class="trio">';
+    h+='<div class="row"><div class="lab fact">見たこと<small>事実・数・目測</small></div>'+ed('写真に写っていること、数えたこと。感想は書かない',true)+'</div>';
+    h+='<div class="row"><div class="lab diff">自社との差<small>同じ週の自社</small></div>'+ed('自社の同じ売場ではどうか。分からなければ「自社は未確認」')+'</div>';
+    h+='<div class="row"><div class="lab view">見立て<small>→ 今のままで売れるか</small></div>'+ed('→ 自社のやり方のどこが問題か／まねる・まねない、とその理由')+'</div>';
+    h+='</div></section>';
+    secs.insertAdjacentHTML('beforeend',h);
+  });
+  addRow('act');addRow('act');
+  ['売上（客数・客単価）','粗利率（素と値引きの割合）','在庫','販促費・メーカー負担','人時'].forEach(function(n){addRow('pl',n);});
+  SECS.forEach(function(s){if(s.table)for(var k=0;k<s.table.rows;k++)addRow(s.table.tpl);});
+}
+
+/* 表の行 */
+function addRow(tpl,first){
+  var tb=document.querySelector('table[data-tpl="'+tpl+'"] tbody'); if(!tb) return;
+  var r;
+  if(tpl==='act') r='<td>'+ed('例：ファサードの値引きPOPをやめ、素の売れ筋を前に')+'</td><td>'+ed('例：売場づくりの担当')+'</td><td>'+ed('')+'</td><td>'+ed('例：値引きなしで売れた割合（店・半月）')+'</td><td class="screen"><button class="rmrow">×</button></td>';
+  if(tpl==='pl') r='<td>'+first+'</td><td><select class="arrow"><option>―</option><option>↑ 上がる</option><option>→ 変わらない</option><option>↓ 下がる</option><option>読めない</option></select></td><td>'+ed('')+'</td><td>'+ed('')+'</td>';
+  if(!r){ /* 節の表：列の数は表に書いてある */
+    var tbl=tb.parentNode, n=+tbl.dataset.cols||5, ex={price:'例：メーカー・品名・品番',brand:'例：ブランド名'}[tpl]||'';
+    r='<td>'+ed(ex)+'</td>'; for(var k=1;k<n;k++) r+='<td>'+ed('')+'</td>';
+    r+='<td class="screen"><button class="rmrow">×</button></td>';
+  }
+  var tr=document.createElement('tr'); tr.innerHTML=r; tb.appendChild(tr); dirty();
+}
+
+/* 写真 */
+var fileIn=document.getElementById('file'), camIn=document.getElementById('camfile'), target=null, lastSec=null;
+function photosOf(drop){return drop.previousElementSibling;}
+/* カメラ：スマホはカメラのアプリが開く。パソコンは画面の中でカメラを映して撮る */
+function openCamera(area){
+  target=area;
+  var touch=window.matchMedia&&matchMedia('(pointer:coarse)').matches;
+  if(touch||!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)){camIn.click();return;}
+  navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1920}},audio:false}).then(function(stream){
+    var ov=document.createElement('div'); ov.className='camov';
+    ov.innerHTML='<video autoplay playsinline muted></video><div class="btns"><button class="shot">撮る</button><button class="close">閉じる</button><span class="cnt"></span></div>';
+    document.body.appendChild(ov);
+    var v=ov.querySelector('video'), n=0; v.srcObject=stream;
+    function end(){stream.getTracks().forEach(function(t){t.stop();});ov.remove();}
+    ov.querySelector('.close').onclick=end;
+    ov.querySelector('.shot').onclick=function(){
+      var max=+area.dataset.max||0; if(max&&area.children.length>=max){note('この枠は'+max+'枚まで');end();return;}
+      var W=1600,s=Math.min(1,W/Math.max(v.videoWidth,v.videoHeight));
+      var c=document.createElement('canvas'); c.width=Math.round(v.videoWidth*s); c.height=Math.round(v.videoHeight*s);
+      c.getContext('2d').drawImage(v,0,0,c.width,c.height);
+      addPhoto(area,c.toDataURL('image/jpeg',0.82)); n++; ov.querySelector('.cnt').textContent=n+'枚入れました';
+    };
+  }).catch(function(){note('カメラが使えません。写真を選ぶ画面を開きます');camIn.click();});
+}
+function loadFiles(files,area){
+  Array.prototype.forEach.call(files,function(f){
+    if(!/^image\//.test(f.type)&&!/\.(heic|heif)$/i.test(f.name)) return;
+    var max=+area.dataset.max||0;
+    if(max&&area.children.length>=max){note('この枠は'+max+'枚まで');return;}
+    var url=URL.createObjectURL(f), img=new Image();
+    img.onload=function(){
+      var W=1600,s=Math.min(1,W/Math.max(img.width,img.height));
+      var c=document.createElement('canvas'); c.width=Math.round(img.width*s); c.height=Math.round(img.height*s);
+      c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+      URL.revokeObjectURL(url);
+      addPhoto(area,c.toDataURL('image/jpeg',0.82));
+    };
+    img.onerror=function(){note('読めない写真がありました（iPhone の HEIC など）。JPEG にして入れ直してください');};
+    img.src=url;
+  });
+}
+function addPhoto(area,src){
+  var fig=document.createElement('figure'); fig.className='ph';
+  fig.innerHTML='<img alt="" src="'+src+'"><button class="x">消す</button><div class="f cap" contenteditable="true" data-ph="何を撮ったか（場所・品種・売価など）"></div>';
+  area.appendChild(fig); dirty();
+}
+
+document.addEventListener('click',function(e){
+  var t=e.target;
+  if(t.classList.contains('cam')){openCamera(photosOf(t.parentNode));}
+  else if(t.classList.contains('pick')){target=photosOf(t.parentNode);fileIn.click();}
+  else if(t.classList.contains('x')){t.parentNode.remove();dirty();}
+  else if(t.classList.contains('addrow')){addRow(t.dataset.add);}
+  else if(t.classList.contains('rmrow')){t.closest('tr').remove();dirty();}
+  else if(t.classList.contains('del')){var s=t.closest('section');s.hidden=true;s.classList.add('off');restoreList();dirty();}
+  else if(t.dataset.restore){var s2=document.querySelector('section[data-id="'+t.dataset.restore+'"]');s2.hidden=false;s2.classList.remove('off');restoreList();dirty();}
+});
+fileIn.addEventListener('change',function(){if(target)loadFiles(fileIn.files,target);fileIn.value='';});
+camIn.addEventListener('change',function(){if(target)loadFiles(camIn.files,target);camIn.value='';});
+document.addEventListener('dragover',function(e){var d=e.target.closest&&e.target.closest('.drop,.photos');if(d){e.preventDefault();var dd=d.classList.contains('drop')?d:d.nextElementSibling;dd.classList.add('on');}});
+document.addEventListener('dragleave',function(e){if(e.target.classList&&e.target.classList.contains('drop'))e.target.classList.remove('on');});
+document.addEventListener('drop',function(e){
+  var d=e.target.closest&&e.target.closest('.drop,.photos'); if(!d) return; e.preventDefault();
+  var area=d.classList.contains('drop')?photosOf(d):d;
+  if(d.classList.contains('drop'))d.classList.remove('on');
+  loadFiles(e.dataTransfer.files,area);
+});
+document.addEventListener('focusin',function(e){var s=e.target.closest&&e.target.closest('section');if(s)lastSec=s;});
+document.addEventListener('paste',function(e){
+  var items=(e.clipboardData||{}).files; if(!items||!items.length) return;
+  var s=(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('section'))||lastSec;
+  if(!s){note('写真を入れる節の欄を一度クリックしてから貼り付けてください');return;}
+  e.preventDefault(); loadFiles(items,s.querySelector('.photos'));
+});
+/* 文字の貼り付けは書式を外す */
+document.addEventListener('paste',function(e){
+  if(e.defaultPrevented) return;
+  if(e.target.isContentEditable||e.target.closest&&e.target.closest('[contenteditable]')){
+    var tx=(e.clipboardData||window.clipboardData).getData('text/plain'); if(tx==null) return;
+    e.preventDefault(); document.execCommand('insertText',false,tx);
+  }
+});
+document.addEventListener('input',dirty);
+document.addEventListener('change',function(e){if(e.target.tagName==='SELECT')dirty();});
+
+function restoreList(){
+  var r=document.getElementById('restore');
+  r.innerHTML=Array.prototype.map.call(document.querySelectorAll('section.off'),function(s){return '<button data-restore="'+s.dataset.id+'">'+s.dataset.name+'</button>';}).join('')||'（なし）';
+}
+restoreList();
+
+/* 空の節・空の行は印刷しない */
+function hasText(el){return Array.prototype.some.call(el.querySelectorAll('.f'),function(f){return f.textContent.trim()!=='';});}
+function markEmpty(){
+  document.querySelectorAll('.empty').forEach(function(x){x.classList.remove('empty');});
+  document.querySelectorAll('#secs section').forEach(function(s){
+    if(!hasText(s)&&!s.querySelector('.ph')) s.classList.add('empty');
+    s.querySelectorAll('.trio .row').forEach(function(r){if(!hasText(r))r.classList.add('empty');});
+  });
+  document.querySelectorAll('tbody tr').forEach(function(tr){
+    var sel=tr.querySelector('select');
+    if(!hasText(tr)&&(!sel||sel.selectedIndex===0)) tr.classList.add('empty');
+  });
+  /* 中身の無い見出しの欄・表は出さない */
+  document.querySelectorAll('.meta>div').forEach(function(x){if(x.querySelector('.f')&&!hasText(x))x.classList.add('empty');});
+  document.querySelectorAll('table.tbl').forEach(function(t){
+    if(t.querySelectorAll('tbody tr:not(.empty)').length) return;
+    var w=t.closest('.scroll')||t; w.classList.add('empty');
+    var p=w.previousElementSibling; while(p&&(p.tagName==='H3'||p.classList.contains('formula'))){p.classList.add('empty');p=p.previousElementSibling;}
+    var n=w.nextElementSibling; if(n&&n.classList.contains('addrow')) n.classList.add('empty');
+  });
+  document.querySelectorAll('#youten .photos').forEach(function(x){if(!x.children.length){x.classList.add('empty');var h=x.previousElementSibling;if(h&&h.tagName==='H3')h.classList.add('empty');}});
+  document.querySelectorAll('.ph .cap').forEach(function(x){if(!x.textContent.trim())x.classList.add('empty');});
+  /* 印刷では節の番号を詰める */
+  var n=1;document.querySelectorAll('#secs section').forEach(function(s){var sp=s.querySelector('.n');if(!s.hidden&&!s.classList.contains('empty'))sp.textContent=n++;});
+}
+function unmark(){
+  document.querySelectorAll('.empty').forEach(function(x){x.classList.remove('empty');});
+  var n=1;document.querySelectorAll('#secs section').forEach(function(s){s.querySelector('.n').textContent=n++;});
+}
+window.addEventListener('beforeprint',markEmpty);
+window.addEventListener('afterprint',unmark);
+
+/* 保存：今の中身（写真を含む）を1つの HTML にして書き出す */
+var isDirty=false;
+function dirty(){isDirty=true;if(window.__autosave)window.__autosave();}
+function note(m){var st=document.getElementById('st');st.textContent=m;}
+document.getElementById('bSave').onclick=function(){
+  document.querySelectorAll('select').forEach(function(s){Array.prototype.forEach.call(s.options,function(o,i){if(i===s.selectedIndex)o.setAttribute('selected','');else o.removeAttribute('selected');});});
+  unmark();
+  document.querySelectorAll('.ov').forEach(function(x){x.remove();});
+  var html='<!DOCTYPE html>\n'+document.documentElement.outerHTML;
+  var metaF=document.querySelectorAll('.meta .f');
+  var shop=(metaF[0].textContent.trim()||'店名なし').replace(/[\\\/:*?"<>|\s]+/g,'');
+  var d=new Date(),ds=d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([html],{type:'text/html'}));
+  a.download='店舗視察報告_書きかけ_'+shop+'_'+ds+'.html';
+  document.body.appendChild(a);a.click();a.remove();
+  isDirty=false; note('保存しました：'+a.download+'（ダウンロードのフォルダ）');
+};
+
+/* ───── 書きかけを端末の中に自動で残す（iPhone はカメラのあとに読み直すことがあるため） ───── */
+var ready=false, timer=null;
+function idb(){return new Promise(function(ok){try{var r=indexedDB.open('store-visit-report',1);r.onupgradeneeded=function(){r.result.createObjectStore('d');};r.onsuccess=function(){ok(r.result);};r.onerror=function(){ok(null);};}catch(e){ok(null);}});}
+function dbDo(mode,fn){return idb().then(function(db){if(!db)return null;return new Promise(function(ok){try{var t=db.transaction('d',mode),q=fn(t.objectStore('d'));t.oncomplete=function(){ok(q&&q.result);};t.onerror=function(){ok(null);};}catch(e){ok(null);}});});}
+function syncSel(){document.querySelectorAll('#doc select').forEach(function(s){Array.prototype.forEach.call(s.options,function(o,i){if(i===s.selectedIndex)o.setAttribute('selected','');else o.removeAttribute('selected');});});}
+function saveDraft(){syncSel();var d=new Date();return dbDo('readwrite',function(st){return st.put({html:document.getElementById('doc').innerHTML,at:d.getMonth()+1+'/'+d.getDate()+' '+d.getHours()+':'+('0'+d.getMinutes()).slice(-2)},'draft');});}
+window.__autosave=function(){if(!ready)return;clearTimeout(timer);timer=setTimeout(function(){saveDraft().then(function(){note('書きかけを残しました（この端末の中）');});},800);};
+function ov(html){var o=document.createElement('div');o.className='ov';o.innerHTML='<div class="box">'+html+'</div>';document.body.appendChild(o);return o;}
+dbDo('readonly',function(st){return st.get('draft');}).then(function(d){
+  if(!d||!d.html){ready=true;return;}
+  var o=ov('<p>書きかけがあります（'+d.at+' に残したもの）</p><button class="p1">続きから書く</button><button class="p2">新しく始める</button>');
+  o.querySelector('.p1').onclick=function(){document.getElementById('doc').innerHTML=d.html;restoreList();o.remove();ready=true;note('続きから開きました');};
+  o.querySelector('.p2').onclick=function(){dbDo('readwrite',function(st){return st.delete('draft');});o.remove();ready=true;};
+});
+document.getElementById('bNew').onclick=function(){
+  var o=ov('<p>書いた中身と写真を消して、新しく始めますか？</p><button class="p1">消して新しく始める</button><button class="p2">やめる</button>');
+  o.querySelector('.p1').onclick=function(){ready=false;dbDo('readwrite',function(st){return st.delete('draft');}).then(function(){location.reload();});};
+  o.querySelector('.p2').onclick=function(){o.remove();};
+};
+
+/* ───── PDF にする：A4 に割り付け、スマホでは共有の画面（ファイルに保存・LINE・メール）を開く ───── */
+var LIBS=['https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js','https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'];
+function loadScript(src){return new Promise(function(ok,ng){var s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=ng;document.head.appendChild(s);});}
+function fileName(ext){
+  var shop=(document.querySelector('.meta .f').textContent.trim()||'店名なし').replace(/[\\\/:*?"<>|\s]+/g,'');
+  var d=new Date();return '店舗視察報告_'+shop+'_'+d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)+ext;
+}
+async function makePdf(){
+  var wait=ov('<p>PDF を作っています…</p>');
+  try{
+    if(!window.html2canvas) await loadScript(LIBS[0]);
+    if(!window.jspdf) await loadScript(LIBS[1]);
+  }catch(e){wait.remove();ov('<p>PDF を作る部品を読み込めませんでした。電波のある所でもう一度押してください。</p><button class="p2" onclick="this.closest(\'.ov\').remove()">閉じる</button>');return;}
+  var y0=window.scrollY;
+  markEmpty(); document.body.classList.add('pdf'); window.scrollTo(0,0);
+  var pdf=new window.jspdf.jsPDF({unit:'mm',format:'a4',compress:true}), M=10, PW=190, PH=277, y=0;
+  function newPage(){pdf.addPage();y=0;}
+  var units=[document.querySelector('.head'),document.querySelector('#doc h1'),document.querySelector('.meta'),document.getElementById('youten')];
+  document.querySelectorAll('#secs section').forEach(function(s){if(!s.hidden&&!s.classList.contains('empty'))units.push(s);});
+  try{
+    for(var u=0;u<units.length;u++){
+      var el=units[u]; if(!el) continue;
+      var rc=el.getBoundingClientRect(); if(rc.height<2) continue;
+      if(u>=3&&y>0) y+=4;
+      if(u===4&&y>0) newPage(); /* 要点のあとは改ページ */
+      var sc=Math.min(2,Math.sqrt(12e6/(rc.width*rc.height)));
+      var c=await window.html2canvas(el,{scale:sc,backgroundColor:'#ffffff',logging:false,windowWidth:900});
+      var k=PW/c.width, px=c.width/rc.width;
+      var br=Array.prototype.map.call(el.querySelectorAll('h2,h3,.key,.formula,.photos>figure,.trio>.row,tr,.scroll'),function(x){return Math.round((x.getBoundingClientRect().top-rc.top)*px);}).filter(function(v){return v>0;}).sort(function(a,b){return a-b;});
+      var cur=0,H=c.height;
+      while(cur<H-1){
+        var avail=Math.floor((PH-y)/k), rest=H-cur;
+        if(rest<=avail){draw(c,cur,rest,k);break;}
+        var cand=br.filter(function(b){return b>cur+10&&b<=cur+avail;});
+        if(cand.length){var b=cand[cand.length-1];draw(c,cur,b-cur,k);cur=b;newPage();continue;}
+        if(y>0){newPage();continue;}
+        draw(c,cur,avail,k);cur+=avail;newPage();
+      }
+    }
+  }catch(e){
+    document.body.classList.remove('pdf');unmark();window.scrollTo(0,y0);wait.remove();
+    ov('<p>PDF を作れませんでした（'+(e&&e.message||e)+'）</p><button class="p2" onclick="this.closest(\'.ov\').remove()">閉じる</button>');return;
+  }
+  function draw(c,from,h,k){
+    var p=document.createElement('canvas');p.width=c.width;p.height=h;
+    p.getContext('2d').drawImage(c,0,from,c.width,h,0,0,c.width,h);
+    pdf.addImage(p.toDataURL('image/jpeg',0.85),'JPEG',M,M+y,PW,h*k);y+=h*k;
+  }
+  document.body.classList.remove('pdf');unmark();window.scrollTo(0,y0);wait.remove();
+  var name=fileName('.pdf'), blob=pdf.output('blob'), url=URL.createObjectURL(blob);
+  var file=null;try{file=new File([blob],name,{type:'application/pdf'});}catch(e){}
+  var canShare=!!(file&&navigator.canShare&&navigator.canShare({files:[file]}));
+  var o=ov('<p>PDF ができました（'+pdf.getNumberOfPages()+'ページ）</p>'+(canShare?'<button class="p1 sh">保存・共有する</button>':'')+'<a class="'+(canShare?'p2':'p1')+'" href="'+url+'" download="'+name+'">PDF を保存する</a><button class="p2 cl">閉じる</button>');
+  if(canShare)o.querySelector('.sh').onclick=function(){navigator.share({files:[file],title:name}).catch(function(){});};
+  o.querySelector('.cl').onclick=function(){o.remove();};
+}
+document.getElementById('bPdf').onclick=makePdf;
+})();
+</script>
+</body>
+</html>
