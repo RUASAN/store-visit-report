@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """用紙の形（節・見るところ・撮るもの・欄・表の列・写真の枚数）を Excel とやり取りする。
 
-  python form.py 出す              index.html の形から form.xlsx を作る
+  python form.py 出す              index.html の形から form.xlsx（形の Excel）と report.xlsx（パソコンで書く報告シート）を作る
   python form.py 取り込む 直した.xlsx  直した Excel を確かめて index.html に入れ、form.xlsx も作り直す
 
 取り込みは、おかしなところが1つでもあれば何も書き換えずに止まる。
@@ -14,6 +14,9 @@ from openpyxl.worksheet.datavalidation import DataValidation
 HERE = os.path.dirname(os.path.abspath(__file__))
 HTML = os.path.join(HERE, 'index.html')
 XLSX = os.path.join(HERE, 'form.xlsx')
+REPORT = os.path.join(HERE, 'report.xlsx')  # パソコンで直接書く報告シート
+sys.path.insert(0, HERE)
+from report_sheet import write_report
 SHEET = '用紙の形'
 HEAD = ['種類', '中身', '例文・選択肢', '目次の名前', '記号（触らない）']
 OLD_HEAD = ['種類', '中身', '薄く出る例文', '目次の名前', '記号（触らない）']
@@ -186,7 +189,7 @@ def from_xlsx(path):
 def main():
     if len(sys.argv) >= 2 and sys.argv[1] == '出す':
         _, _, d = read_html()
-        write_xlsx(d['secs']); print('form.xlsx を作りました')
+        write_xlsx(d['secs']); write_report(d['secs'], REPORT); print('form.xlsx と report.xlsx を作りました')
     elif len(sys.argv) >= 3 and sys.argv[1] == '取り込む':
         s, m, d = read_html()
         old = {x['id']: x['name'] for x in d['secs']}
@@ -194,7 +197,7 @@ def main():
         js = json.dumps({'v': d.get('v', 1), 'secs': secs}, ensure_ascii=False, indent=1).replace('</', '<\\/')
         s = s[:m.start(2)] + js + s[m.end(2):]
         open(HTML, 'w', encoding='utf-8').write(s)
-        write_xlsx(secs)
+        write_xlsx(secs); write_report(secs, REPORT)
         new = {x['id']: x['name'] for x in secs}
         print(f'取り込みました：節 {len(secs)}')
         for i in new:

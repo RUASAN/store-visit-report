@@ -279,7 +279,7 @@ body.pdf .scroll{overflow:visible}
 <div class="wrap" id="doc">
 
 <div class="head" id="top"><div><div class="kicker">店舗視察報告</div><div class="sub screen">記入して PDF にする用紙</div></div></div>
-<p class="guide screen">店で見たことを<b>選ぶ・書く</b>（写真は撮れるときだけ。店内の撮影はその店の決まりに従う）→ 最後に<b>要点</b> → <b>PDF にする</b>。全部の節を埋めなくてよい。書かなかった欄は PDF に出ません。書いた中身はこの端末の中に自動で残ります。</p>
+<p class="guide screen">店で見たことを<b>選ぶ・書く</b>（写真は撮れるときだけ。店内の撮影はその店の決まりに従う）→ 最後に<b>要点</b> → <b>PDF にする</b>。全部の節を埋めなくてよい。書かなかった欄は PDF に出ません。書いた中身はこの端末の中に自動で残ります。パソコンの Excel で書きたいときは「一覧・ファイル」から報告シートを出せます。</p>
 
 <div class="meta">
   <div><label>見た店（社名・店名）</label><div class="f" contenteditable="true" data-ph="例：○○スポーツ ○○店"></div></div>
@@ -945,6 +945,7 @@ function showList(){
     }).join('');
     var o=ov('<p class="lt">報告の一覧（この端末の中）</p><button class="p1 nw">新しく書く</button><button class="p2 im">編集用のファイルから開く</button>'+
       (curId&&hasAny()?'<button class="p2 ex">今の報告の編集用のファイルを保存する</button>':'')+
+      '<a class="p2" href="report.xlsx" download="店舗視察報告_パソコンで書く報告シート.xlsx">パソコンで書く：Excel の報告シートを出す</a>'+
       (rows?'<ul class="rl">'+rows+'</ul>':'<p class="lt2">まだ報告はありません</p>')+
       (curId?'<button class="p2 cl">閉じる</button>':'')+
       '<p class="fm">用紙の節や欄を変えたいとき：<a href="form.xlsx" download="店舗視察報告_用紙の形.xlsx">用紙の形の Excel を出す</a>。直して、この用紙を配った人に送ってください。全員の用紙に入れます。</p>');
