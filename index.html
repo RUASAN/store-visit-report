@@ -200,6 +200,8 @@ body.pdf .scroll{overflow:visible}
 .ov .box.wide{max-width:520px;max-height:90vh;overflow:auto;text-align:left}
 .ov .lt{font-weight:700;color:var(--navy)}
 .ov .lt2{color:var(--ink2);margin-top:14px}
+.ov .box p.fm{margin:18px 0 0;padding-top:12px;border-top:1px solid var(--line);font-size:13px;color:var(--ink2)}
+.ov .box p.fm a{display:inline;width:auto;padding:0;margin:0;font-size:13px;color:var(--blue);text-decoration:underline}
 .ov .rl{list-style:none;margin:14px 0 0;padding:0;border-top:1px solid var(--line)}
 .ov .rl li{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
 .ov .rl .nm{flex:1;min-width:0;font-size:14px;line-height:1.5}
@@ -301,68 +303,250 @@ body.pdf .scroll{overflow:visible}
 <input type="file" id="camfile" accept="image/*" capture="environment" hidden>
 <input type="file" id="editfile" accept=".html,.htm,text/html" hidden>
 
+<!-- 用紙の形：ここは form.py が Excel から書き換える。手で直さない -->
+<script type="application/json" id="form">
+{
+ "secs": [
+  {
+   "id": "facade",
+   "name": "ファサード（入口の正面）",
+   "nav": "ファサード",
+   "look": [
+    "何の品種が主役か（中分類まで）",
+    "値引きなし（素）か、値引きか。POP の％表示",
+    "量：ラック・棚が何本か（目測）",
+    "月のテーマ・チラシの表紙と合っているか",
+    "気温で動く一般のお客様向けか、目的買い（競技・部活など）の品種か"
+   ],
+   "shoot": [
+    "店の正面を引きで1枚",
+    "入口に立って最初に見える景色",
+    "主役の品番と値札を寄りで",
+    "POP・のぼりを寄りで"
+   ]
+  },
+  {
+   "id": "pc",
+   "name": "プロパーとクリアランスの押し方",
+   "nav": "プロパー／クリアランス",
+   "look": [
+    "値引きの売場はどこか（入口・通路の端・奥・各売場の中）",
+    "値引きの表示（○％OFF・二重価格・赤札・ワゴン）",
+    "今シーズンの品にも値引きが付いているか",
+    "売れ筋を値引きせずに前に出しているか",
+    "値引き品と素の品を混ぜているか、分けているか"
+   ],
+   "shoot": [
+    "クリアランス売場を引きで",
+    "値引きの表示を寄りで（％が読めるように）",
+    "素で売っている売れ筋の棚",
+    "混ぜて置いている棚があればそこ"
+   ],
+   "grid": [
+    [
+     "値引きの売場の場所",
+     ""
+    ],
+    [
+     "売場の中の値引きの割合（目測）",
+     "例：全体の2割、ウェアは5割"
+    ],
+    [
+     "値引きの表示のしかた",
+     ""
+    ],
+    [
+     "今シーズンの品の値引き",
+     "例：あり（ダウン30％OFF）"
+    ],
+    [
+     "素で前に出している品種",
+     ""
+    ]
+   ]
+  },
+  {
+   "id": "brand",
+   "name": "ブランドの演出とメーカーとの協力",
+   "nav": "ブランド",
+   "look": [
+    "どのブランドが、どこに、どれだけの面積で置かれているか（ブランドの区画・壁面）",
+    "演出の作り：メーカーの什器・グラフィック・マネキン・映像か、店が作ったものか",
+    "新作・限定品・先行発売・別注（この店だけの品）があるか",
+    "色・サイズの揃い方（そのブランドの品揃えの深さ）",
+    "値引きしているブランド／していないブランド（ブランドの値打ちを守っているか）",
+    "メーカーの人がいるか（派遣の販売員・試し履き会・計測会）",
+    "自社では扱いが無い、または少ないブランド",
+    "メーカーがお金・人を出しているかは、見て分かる範囲（メーカーのロゴ入りの什器、メーカーの制服）だけ書く。分からないことは推測しない"
+   ],
+   "shoot": [
+    "ブランドの区画を引きで（面積が分かるように）",
+    "メーカーの什器・グラフィック・マネキン",
+    "新作・限定・別注の表示",
+    "ブランドの品の値引きの表示"
+   ],
+   "table": {
+    "heads": [
+     "ブランド",
+     "場所と面積（目測）",
+     "演出（メーカーの什器か店か）",
+     "新作・限定・別注",
+     "値引き",
+     "メーカーの人"
+    ],
+    "ex": "例：ブランド名",
+    "rows": 1
+   }
+  },
+  {
+   "id": "flow",
+   "name": "売場の流れとコーナー（目的買い）",
+   "nav": "売場の流れ",
+   "look": [
+    "入口から奥への部門の並び",
+    "量を張っている売場（異常値売場）はどこで何か",
+    "目的買いの売場（部活・登山・ゴルフ）の場所と広さ",
+    "欠品・棚の空き",
+    "通路の広さ・見通し"
+   ],
+   "shoot": [
+    "入口から奥を見通す1枚",
+    "量を張っている売場",
+    "欠品・棚の空きがあればそこ"
+   ]
+  },
+  {
+   "id": "price",
+   "name": "価格：同じ品番を比べる",
+   "nav": "価格",
+   "look": [
+    "自社でも扱う品番を3〜5点選ぶ（メーカー名・品名・品番）",
+    "売価と、素か値引きか",
+    "まとめ買い・セットの割引"
+   ],
+   "shoot": [
+    "値札を寄りで（品番と売価が読めるように）"
+   ],
+   "table": {
+    "heads": [
+     "メーカー・品名・品番",
+     "この店の売価",
+     "素／値引き",
+     "自社の売価",
+     "差"
+    ],
+    "ex": "例：メーカー・品名・品番",
+    "rows": 2
+   }
+  },
+  {
+   "id": "promo",
+   "name": "販促（チラシ・POP・会員・アプリ）",
+   "nav": "販促",
+   "look": [
+    "今週のチラシの表紙と、売場で同じ品が出ているか",
+    "会員・アプリのクーポンの案内",
+    "チラシ・POP がブランドを打ち出しているか、価格を打ち出しているか",
+    "イベント・体験会"
+   ],
+   "shoot": [
+    "店内の販促物",
+    "会員・アプリの案内"
+   ]
+  },
+  {
+   "id": "people",
+   "name": "人と接客",
+   "nav": "人と接客",
+   "look": [
+    "売場にいた人の数（どの売場に何人）",
+    "声をかけられたか・専門の話ができたか",
+    "レジの待ち（人数・分）",
+    "品出し・売場づくりをしていた時間帯か"
+   ],
+   "shoot": [
+    "（人は撮らない。メモで残す）"
+   ]
+  },
+  {
+   "id": "cust",
+   "name": "お客様",
+   "nav": "お客様",
+   "look": [
+    "客層（年代・家族連れ・1人）",
+    "混み具合（駐車場・店内）",
+    "お客様が手に取っていた売場",
+    "何も買わずに出ていく人の多さ"
+   ],
+   "shoot": [
+    "お客様の顔が写る写真は使わない。売場の混み具合は遠景で"
+   ]
+  },
+  {
+   "id": "outside",
+   "name": "外観と立地",
+   "nav": "外観",
+   "look": [
+    "看板の見え方・入口の入りやすさ",
+    "駐車場の広さと埋まり方",
+    "周りの店（同じ商業施設の店）"
+   ],
+   "shoot": [
+    "道路から見た看板",
+    "駐車場"
+   ]
+  },
+  {
+   "id": "pre",
+   "name": "店に行く前に見たもの（チラシ・Web・口コミ）",
+   "nav": "行く前",
+   "look": [
+    "今週のチラシ・Web の企画",
+    "SNS・アプリの告知",
+    "地図アプリの口コミで多い不満と良い点"
+   ],
+   "shoot": [
+    "チラシ・画面の画像（画面の写しでよい）"
+   ]
+  },
+  {
+   "id": "other",
+   "name": "その他",
+   "nav": "その他",
+   "free": "気づいたこと、気になったことを自由に",
+   "max": 5
+  }
+ ]
+}
+</script>
 <script>
 (function(){
-/* 節の定義。保存したファイルを開き直したときは作り直さない */
-var SECS=[
- {id:'facade',name:'ファサード（入口の正面）',
-  look:['何の品種が主役か（中分類まで）','値引きなし（素）か、値引きか。POP の％表示','量：ラック・棚が何本か（目測）','月のテーマ・チラシの表紙と合っているか','気温で動く一般のお客様向けか、目的買い（競技・部活など）の品種か'],
-  shoot:['店の正面を引きで1枚','入口に立って最初に見える景色','主役の品番と値札を寄りで','POP・のぼりを寄りで']},
- {id:'pc',name:'プロパーとクリアランスの押し方',
-  look:['値引きの売場はどこか（入口・通路の端・奥・各売場の中）','値引きの表示（○％OFF・二重価格・赤札・ワゴン）','今シーズンの品にも値引きが付いているか','売れ筋を値引きせずに前に出しているか','値引き品と素の品を混ぜているか、分けているか'],
-  shoot:['クリアランス売場を引きで','値引きの表示を寄りで（％が読めるように）','素で売っている売れ筋の棚','混ぜて置いている棚があればそこ'],
-  grid:[['値引きの売場の場所',''],['売場の中の値引きの割合（目測）','例：全体の2割、ウェアは5割'],['値引きの表示のしかた',''],['今シーズンの品の値引き','例：あり（ダウン30％OFF）'],['素で前に出している品種','']]},
- {id:'brand',name:'ブランドの演出とメーカーとの協力',
-  look:['どのブランドが、どこに、どれだけの面積で置かれているか（ブランドの区画・壁面）','演出の作り：メーカーの什器・グラフィック・マネキン・映像か、店が作ったものか','新作・限定品・先行発売・別注（この店だけの品）があるか','色・サイズの揃い方（そのブランドの品揃えの深さ）','値引きしているブランド／していないブランド（ブランドの値打ちを守っているか）','メーカーの人がいるか（派遣の販売員・試し履き会・計測会）','自社では扱いが無い、または少ないブランド','メーカーがお金・人を出しているかは、見て分かる範囲（メーカーのロゴ入りの什器、メーカーの制服）だけ書く。分からないことは推測しない'],
-  shoot:['ブランドの区画を引きで（面積が分かるように）','メーカーの什器・グラフィック・マネキン','新作・限定・別注の表示','ブランドの品の値引きの表示'],
-  table:{tpl:'brand',heads:['ブランド','場所と面積（目測）','演出（メーカーの什器か店か）','新作・限定・別注','値引き','メーカーの人'],rows:1}},
- {id:'flow',name:'売場の流れとコーナー（目的買い）',
-  look:['入口から奥への部門の並び','量を張っている売場（異常値売場）はどこで何か','目的買いの売場（部活・登山・ゴルフ）の場所と広さ','欠品・棚の空き','通路の広さ・見通し'],
-  shoot:['入口から奥を見通す1枚','量を張っている売場','欠品・棚の空きがあればそこ']},
- {id:'price',name:'価格：同じ品番を比べる',
-  look:['自社でも扱う品番を3〜5点選ぶ（メーカー名・品名・品番）','売価と、素か値引きか','まとめ買い・セットの割引'],
-  shoot:['値札を寄りで（品番と売価が読めるように）'],
-  table:{tpl:'price',heads:['メーカー・品名・品番','この店の売価','素／値引き','自社の売価','差'],rows:2}},
- {id:'promo',name:'販促（チラシ・POP・会員・アプリ）',
-  look:['今週のチラシの表紙と、売場で同じ品が出ているか','会員・アプリのクーポンの案内','チラシ・POP がブランドを打ち出しているか、価格を打ち出しているか','イベント・体験会'],
-  shoot:['店内の販促物','会員・アプリの案内']},
- {id:'people',name:'人と接客',
-  look:['売場にいた人の数（どの売場に何人）','声をかけられたか・専門の話ができたか','レジの待ち（人数・分）','品出し・売場づくりをしていた時間帯か'],
-  shoot:['（人は撮らない。メモで残す）']},
- {id:'cust',name:'お客様',
-  look:['客層（年代・家族連れ・1人）','混み具合（駐車場・店内）','お客様が手に取っていた売場','何も買わずに出ていく人の多さ'],
-  shoot:['お客様の顔が写る写真は使わない。売場の混み具合は遠景で']},
- {id:'outside',name:'外観と立地',
-  look:['看板の見え方・入口の入りやすさ','駐車場の広さと埋まり方','周りの店（同じ商業施設の店）'],
-  shoot:['道路から見た看板','駐車場']},
- {id:'pre',name:'店に行く前に見たもの（チラシ・Web・口コミ）',
-  look:['今週のチラシ・Web の企画','SNS・アプリの告知','地図アプリの口コミで多い不満と良い点'],
-  shoot:['チラシ・画面の画像（画面の写しでよい）']},
- {id:'other',name:'その他',free:true,max:5}
-];
+/* 節の定義は上の id="form" にある（用紙の形の Excel から作る。form.py）。保存したファイルを開き直したときは作り直さない */
+var SECS=JSON.parse(document.getElementById('form').textContent).secs;
 
 var secs=document.getElementById('secs');
 var built=secs.children.length>0;
 
-function ed(ph,big){return '<div class="f'+(big?' big':'')+'" contenteditable="true" data-ph="'+ph+'"></div>';}
+function ed(ph,big){return '<div class="f'+(big?' big':'')+'" contenteditable="true" data-ph="'+esc(ph)+'"></div>';}
 
 function secHtml(s,i){
-    var h='<section class="sec" data-id="'+s.id+'" data-name="'+s.name+'">';
-    h+='<h2><span class="n">'+(i+1)+'</span>'+s.name+'</h2>';
-    if(s.free){
-      h+='<div class="photos" data-max="'+s.max+'"></div><div class="drop"><button class="cam">カメラで撮る</button><button class="pick">写真を選ぶ</button><span class="lim">写真は'+s.max+'枚まで</span></div>';
-      return h+'<div class="free">'+ed('気づいたこと、気になったことを自由に',true)+'</div></section>';
+    var h='<section class="sec" data-id="'+esc(s.id)+'" data-name="'+esc(s.name)+'">';
+    h+='<h2><span class="n">'+(i+1)+'</span>'+esc(s.name)+'</h2>';
+    var look=s.look||[], shoot=s.shoot||[], max=+s.max||0;
+    var drop='<div class="photos"'+(max?' data-max="'+max+'"':'')+'></div><div class="drop"><button class="cam">カメラで撮る</button><button class="pick">写真を選ぶ</button>'+(max?'<span class="lim">写真は'+max+'枚まで</span>':'<span class="dh">ドラッグ・Ctrl+V でも入ります</span>')+'</div>';
+    if(s.free) return h+drop+'<div class="free">'+ed(s.free,true)+'</div></section>';
+    if(look.length||shoot.length){
+      h+='<details class="hint screen"><summary>見るところ・撮るもの（'+look.length+'）</summary><div class="two"><div><b>見るところ</b><ul>'+look.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul></div>';
+      h+='<div><b>撮るもの</b><ul>'+shoot.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul></div></div></details>';
     }
-    h+='<details class="hint screen"><summary>見るところ・撮るもの（'+s.look.length+'）</summary><div class="two"><div><b>見るところ</b><ul>'+s.look.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul></div>';
-    h+='<div><b>撮るもの</b><ul>'+s.shoot.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul></div></div></details>';
-    if(s.grid){
-      h+='<div class="scroll"><table><tbody>'+s.grid.map(function(g){return '<tr><td class="gl">'+g[0]+'</td><td>'+ed(g[1]||'')+'</td></tr>';}).join('')+'</tbody></table></div>';
+    if(s.grid&&s.grid.length){
+      h+='<div class="scroll"><table><tbody>'+s.grid.map(function(g){return '<tr><td class="gl">'+esc(g[0])+'</td><td>'+ed(g[1]||'')+'</td></tr>';}).join('')+'</tbody></table></div>';
     }
-    if(s.table){
-      h+='<div class="scroll"><table class="tbl" data-tpl="'+s.table.tpl+'" data-cols="'+s.table.heads.length+'"><thead><tr>'+s.table.heads.map(function(x){return '<th>'+x+'</th>';}).join('')+'<th class="screen"></th></tr></thead><tbody></tbody></table></div>';
-      h+='<button class="addrow" data-add="'+s.table.tpl+'">＋ 行を足す</button>';
+    if(s.table&&s.table.heads.length){
+      h+='<div class="scroll"><table class="tbl" data-tpl="'+esc(s.id)+'" data-cols="'+s.table.heads.length+'"><thead><tr>'+s.table.heads.map(function(x){return '<th>'+esc(x)+'</th>';}).join('')+'<th class="screen"></th></tr></thead><tbody></tbody></table></div>';
+      h+='<button class="addrow" data-add="'+esc(s.id)+'">＋ 行を足す</button>';
     }
-    h+='<div class="photos"></div><div class="drop"><button class="cam">カメラで撮る</button><button class="pick">写真を選ぶ</button><span class="dh">ドラッグ・Ctrl+V でも入ります</span></div>';
+    h+=drop;
     h+='<div class="trio">';
     h+='<div class="row"><div class="lab fact">見たこと<small>事実・数・目測</small></div>'+ed('写真に写っていること、数えたこと。感想は書かない',true)+'</div>';
     h+='<div class="row"><div class="lab diff">自社との差<small>同じ週の自社</small></div>'+ed('自社の同じ売場ではどうか。分からなければ「自社は未確認」')+'</div>';
@@ -373,7 +557,7 @@ if(!built){
   SECS.forEach(function(s,i){secs.insertAdjacentHTML('beforeend',secHtml(s,i));});
   addRow('act');
   ['売上（客数・客単価）','粗利率（素と値引きの割合）','在庫','販促費・メーカー負担','人時'].forEach(function(n){addRow('pl',n);});
-  SECS.forEach(function(s){if(s.table)for(var k=0;k<s.table.rows;k++)addRow(s.table.tpl);});
+  SECS.forEach(function(s){if(s.table)for(var k=0;k<(+s.table.rows||0);k++)addRow(s.id);});
 }
 
 /* 表の行 */
@@ -383,7 +567,7 @@ function addRow(tpl,first){
   if(tpl==='act') r='<td>'+ed('例：ファサードの値引きPOPをやめ、素の売れ筋を前に')+'</td><td>'+ed('例：売場づくりの担当')+'</td><td>'+ed('')+'</td><td>'+ed('例：値引きなしで売れた割合（店・半月）')+'</td><td class="screen"><button class="rmrow">×</button></td>';
   if(tpl==='pl') r='<td>'+first+'</td><td><select class="arrow"><option>―</option><option>↑ 上がる</option><option>→ 変わらない</option><option>↓ 下がる</option><option>読めない</option></select></td><td>'+ed('')+'</td><td>'+ed('')+'</td>';
   if(!r){ /* 節の表：列の数は表に書いてある */
-    var tbl=tb.parentNode, n=+tbl.dataset.cols||5, ex={price:'例：メーカー・品名・品番',brand:'例：ブランド名'}[tpl]||'';
+    var tbl=tb.parentNode, n=+tbl.dataset.cols||5, sd=SECS.filter(function(x){return x.id===tpl;})[0], ex=sd&&sd.table&&sd.table.ex||'';
     r='<td>'+ed(ex)+'</td>'; for(var k=1;k<n;k++) r+='<td>'+ed('')+'</td>';
     r+='<td class="screen"><button class="rmrow">×</button></td>';
   }
@@ -524,11 +708,11 @@ var DOC=document.getElementById('doc');
 
 
 /* ───── 節の目次・表の見出し・日時 ───── */
-var NAV=[['top','基本'],['youten','要点'],['facade','ファサード'],['pc','プロパー／クリアランス'],['brand','ブランド'],['flow','売場の流れ'],['price','価格'],['promo','販促'],['people','人と接客'],['cust','お客様'],['outside','外観'],['pre','行く前'],['other','その他']];
+var NAV=[['top','基本'],['youten','要点']].concat(SECS.map(function(x){return [x.id,x.nav||x.name];}));
 function navTarget(id){return id==='top'?document.getElementById('top'):id==='youten'?document.getElementById('youten'):document.querySelector('#secs section[data-id="'+id+'"]');}
 function buildNav(){
   var nav=document.getElementById('nav');
-  nav.innerHTML=NAV.filter(function(n){var t=navTarget(n[0]);return t&&!t.hidden;}).map(function(n){return '<a data-go="'+n[0]+'"><i></i>'+n[1]+'</a>';}).join('');
+  nav.innerHTML=NAV.filter(function(n){var t=navTarget(n[0]);return t&&!t.hidden;}).map(function(n){return '<a data-go="'+esc(n[0])+'"><i></i>'+esc(n[1])+'</a>';}).join('');
   nav.querySelectorAll('a').forEach(function(a){a.onclick=function(){var t=navTarget(a.dataset.go);if(t)t.scrollIntoView({block:'start'});};});
   updateNav();spy();
 }
@@ -561,7 +745,17 @@ function stampWhen(){
 }
 function addMissing(){
   var box=document.getElementById('secs'); if(!box) return;
-  SECS.forEach(function(s){if(!box.querySelector('section[data-id="'+s.id+'"]'))box.insertAdjacentHTML('beforeend',secHtml(s,box.children.length));});
+  /* 今の形にあって前の報告に無い節を、今の形の順番の位置に足す。足したら番号を振り直す */
+  var added=false;
+  SECS.forEach(function(s,i){
+    if(box.querySelector('section[data-id="'+s.id+'"]')) return;
+    var next=null;
+    for(var k=i+1;k<SECS.length&&!next;k++) next=box.querySelector('section[data-id="'+SECS[k].id+'"]');
+    var tmp=document.createElement('div'); tmp.innerHTML=secHtml(s,0);
+    box.insertBefore(tmp.firstChild,next); added=true;
+    if(s.table) for(var r=0;r<(+s.table.rows||0);r++) addRow(s.id);
+  });
+  if(added) Array.prototype.forEach.call(box.children,function(sec,i){var n=sec.querySelector('h2 .n');if(n)n.textContent=i+1;});
 }
 function refresh(){addMissing();labelCells();buildNav();}
 refresh();
@@ -601,7 +795,8 @@ function showList(){
     var o=ov('<p class="lt">報告の一覧（この端末の中）</p><button class="p1 nw">新しく書く</button><button class="p2 im">編集用のファイルから開く</button>'+
       (curId&&hasAny()?'<button class="p2 ex">今の報告の編集用のファイルを保存する</button>':'')+
       (rows?'<ul class="rl">'+rows+'</ul>':'<p class="lt2">まだ報告はありません</p>')+
-      (curId?'<button class="p2 cl">閉じる</button>':''));
+      (curId?'<button class="p2 cl">閉じる</button>':'')+
+      '<p class="fm">用紙の節や欄を変えたいとき：<a href="form.xlsx" download="店舗視察報告_用紙の形.xlsx">用紙の形の Excel を出す</a>。直して、この用紙を配った人に送ってください。全員の用紙に入れます。</p>');
     o.querySelector('.box').classList.add('wide');
     o.querySelector('.nw').onclick=function(){saveCur().then(newReport);};
     o.querySelector('.im').onclick=function(){document.getElementById('editfile').click();};
