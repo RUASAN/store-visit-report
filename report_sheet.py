@@ -2,7 +2,7 @@
 """パソコンで直接書く人のための Excel の報告シート（report.xlsx）を、用紙の形から作る。
 
 form.py の「出す」「取り込む」のたびに作り直す。節・見るところ・選ぶ欄・欄・表は形のデータから、
-基本と要点の欄は下の BASE / AIMS から作る（index.html の基本・要点と同じ中身にしておく）。
+基本の欄は下の BASE から、ひとことの欄は write_report の中で作る（index.html と同じ中身にしておく）。
 """
 from openpyxl import Workbook
 from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
@@ -11,15 +11,12 @@ from openpyxl.worksheet.properties import PageSetupProperties
 
 # index.html の基本の欄と同じ（変えたら両方そろえる）
 BASE = [
-    ('見た店（社名・店名）', None, '例：○○スポーツ ○○店'),
-    ('見た人（部署・役職）', None, '例：部署・役職'),
+    ('会社名（お店の看板の名前）', None, '例：○○スポーツ'),
+    ('店名', None, '例：○○店'),
     ('競合店か自社店か', ['競合店', '自社店'], ''),
-    ('見た品種・コーナー', None, '例：ランニングシューズ。店全体なら「店全体」'),
-    ('店の種別', ['ロードサイド（単独の店）', 'モール・ショッピングセンターの中', '駅前・街なか', 'アウトレット', 'その他'], ''),
-    ('目的：何を確かめに行ったか', None, '例：年末の初売り前に、値引きをどこでどう見せているか'),
+    ('見た人（部署・チーム）', None, '例：部署・チーム'),
     ('日時', None, '例：2026-12-20（日）14:00'),
 ]
-AIMS = ['売上（客数・客単価）', '粗利率（値引きを減らす）', '在庫', 'メーカーの負担', '人の手間']
 
 NAVY, BLUE, PALE, LINE, INK2, GRAY = '002F6C', '004098', 'EAF0F8', 'D9DEE8', '5A6472', 'F2F4F7'
 F = 'Noto Sans JP'
@@ -163,13 +160,9 @@ def write_report(secs, path):
     for label, opts, ph in BASE:
         s.field(label, opts, ph, multi=False)
 
-    s.h2('要点（最後に書く）')
-    s.h3('結論（3つまで）：何を見て、だから自社は何をするか'); s.bigbox(None, 66)
-    s.h3('自社との差：自社の同じ売場ではどうか。分からなければ「自社は未確認」'); s.bigbox(None, 40)
-    s.h3('自社で変えること')
-    s.table(['何を変えるか', '狙う数字（▼で選ぶ）', '何で確かめるか'], 3,
-            '例：入口の値引きの POP をやめ、値引きなしの売れ筋を前に出す ／ 粗利率 ／ 値引きなしで売れた割合（店・半月）',
-            drops={1: AIMS})
+    s.h2('ひとこと（最後に書く）')
+    s.h3('この店でいちばん伝えたいこと（1文で）'); s.bigbox(None, 40)
+    s.h3('自社で変えること：何を、どう変えるか。無ければ空けておく'); s.bigbox(None, 40)
 
     for i, x in enumerate(secs, start=1):
         s.h2(f'{i}  {x["name"]}')
@@ -184,7 +177,7 @@ def write_report(secs, path):
             s.field(lab, opts)
         for lab, ex in x.get('grid', []):
             s.field(lab, None, ex)
-        s.h3('見たこと：場所・品種・数（目測でよい）。感想より、見えたこと'); s.bigbox(None, 54)
+        s.h3('見えたことを1〜2行で。数は目測でよい'); s.bigbox(None, 54)
         t = x.get('table')
         if t and t.get('heads'):
             s.h3((t.get('title') or '表') + '（書きたいときだけ）')
@@ -224,7 +217,7 @@ def write_report(secs, path):
               '4. できたら「ファイル → 名前を付けて保存」で、ファイル名を「店舗視察報告_店名_日付」にする',
               '5. PDF にするときは「ファイル → エクスポート → PDF」。A4 縦で、横幅が1ページに収まる',
               '',
-              'スマホで書いた報告と同じ節・同じ選ぶ言葉なので、並べて比べられる。']:
+              'スマホの用紙と同じ欄です。集める一覧にそのまま読み込めるのは、用紙の「送る」で作ったファイルだけです。']:
         hp.append([t])
     hp['A1'].font = Font(name=F, bold=True, size=13, color=NAVY)
     for row in hp.iter_rows(min_row=2):
